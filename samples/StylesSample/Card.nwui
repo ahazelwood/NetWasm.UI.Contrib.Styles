@@ -1,0 +1,10 @@
+@* Styled by Card.nwui.scss: the built-in SCSS subset, with &-suffix nesting and a mixin. *@
+<article class="@CardCss.Card">
+    <h2 class="@CardCss.CardTitle">@Title</h2>
+    <p class="label @CardCss.Label">Card label</p>
+    <Badge Text="Badge label" />
+</article>
+
+@code {
+    public string Title { get; set; } = "";
+}

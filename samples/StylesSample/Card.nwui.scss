@@ -1,0 +1,15 @@
+// Built-in SCSS: a variable, a mixin, &-suffix nesting and rgba() of a variable.
+$accent: #b00020;
+
+@mixin outline($style) {
+    border: 2px $style $accent;
+}
+
+.card {
+    @include outline(dashed);
+    background: rgba($accent, 0.1);
+
+    &-title { font-style: italic; }
+
+    .label { color: $accent; }
+}

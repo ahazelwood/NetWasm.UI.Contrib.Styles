@@ -1,0 +1,19 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <!-- The NwUi and NwUi.Browser versions this package is built and tested against. -->
+    <NwUiVersion>0.20.0</NwUiVersion>
+  </PropertyGroup>
+  <PropertyGroup>
+    <VersionPrefix>0.1.0</VersionPrefix>
+    <Authors>NetWasm.UI.Contrib.Styles contributors</Authors>
+    <Copyright>Copyright (c) 2026 NetWasm.UI.Contrib.Styles contributors</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles.git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+</Project>

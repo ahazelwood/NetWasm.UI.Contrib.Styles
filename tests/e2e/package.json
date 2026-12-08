@@ -1,0 +1,9 @@
+{
+  "name": "netwasm-ui-contrib-styles-e2e",
+  "private": true,
+  "description": "Browser tests for NetWasm.UI.Contrib.Styles (Chromium, Firefox, WebKit).",
+  "type": "module",
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

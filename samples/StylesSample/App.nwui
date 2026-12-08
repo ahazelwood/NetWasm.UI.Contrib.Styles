@@ -1,0 +1,16 @@
+@* No side stylesheet: its .label is styled by nothing, so the components' .label rules must not reach it. *@
+@using StylesSample.Pages
+<main>
+    <h1>NetWasm.UI.Contrib.Styles</h1>
+    <p class="label" id="page-label">Page label</p>
+    <Card Title="First" />
+    @if (Open.Value) {
+        <Card Title="Later" />
+    }
+    <button id="toggle" type="button" @onclick="() => Open.Value = !Open.Value">Toggle</button>
+    <Panel />
+</main>
+
+@code {
+    private readonly Signal<bool> Open = new(false);
+}

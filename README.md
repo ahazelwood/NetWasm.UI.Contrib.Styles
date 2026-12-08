@@ -1,0 +1,127 @@
+# NetWasm.UI.Contrib.Styles
+
+Scoped component styles for [NetWasm.UI](https://github.com/matengo/NetWasm.UI). A community package, not part of
+NetWasm.UI: it works with the released `NwUi` packages and needs no change to them.
+
+> **Status: prototype, not published yet.** It comes from the design discussed in
+> [matengo/NetWasm.UI#120](https://github.com/matengo/NetWasm.UI/issues/120). Names and behaviour may change
+> before 0.1.
+
+Put a stylesheet next to a component. Its classes are renamed so they only match that component, and the new
+names are generated as C# constants for the component to use:
+
+```css
+/* Card.nwui.css */
+.card { border: 1px solid #ddd; border-radius: 8px; }
+.title { margin: 0; }
+.card .label { color: #b00020; }
+```
+
+```html
+<!-- Card.nwui -->
+<article class="@CardCss.Card">
+    <h2 class="@CardCss.Title">@Title</h2>
+    <p class="@CardCss.Label">@Text</p>
+</article>
+```
+
+`.title` becomes `.title-k3x9a0qe` (8 characters from a hash of the assembly name and the component's path), and
+`CardCss.Title` holds `"title-k3x9a0qe"`. Another component's `.title` gets another name, so the two never match each
+other's elements, a parent's rules don't reach into its children, and page styles that use plain `.title` aren't
+affected.
+
+```xml
+<PackageReference Include="NetWasm.UI.Contrib.Styles" Version="0.1.0" PrivateAssets="all" />
+```
+
+It is a build-time package: nothing is added to the app's Wasm. A component library references it the same way; the
+library's consumers don't need it, they get the library's compiled stylesheet.
+
+## How it works
+
+- **Side stylesheets.** `Card.nwui.css`, or `Card.nwui.scss` for the built-in SCSS subset, next to `Card.nwui`. A
+  side stylesheet without a component next to it is a warning (NWCS008).
+- **One stylesheet per project**, `<AssemblyName>.styles.css`, added to the project's `NwUiAsset` items. NwUi serves it
+  at `_content/<PackageId>/<AssemblyName>.styles.css` and packs it with libraries, and `NwUi.Browser` links it from
+  `index.html` when the app is published: libraries first, then the app's, then the page's own stylesheets.
+- **Constants.** `CardCss` is an `internal static partial class` in `Card`'s namespace (its `@namespace`, else the
+  root namespace and folders), with one `const string` per class: `card-title` becomes `CardTitle`, `is_open`
+  `IsOpen`. Two classes that would get the same name are an error (NWCS011).
+- **Every rule must name one of the component's classes.** `h2 { }` would style every `h2` on the page, so it is an
+  error (NWCS009); write `.card h2 { }`. For a page-wide rule on purpose, wrap it in `:global()`:
+  `:global(body.dark) .card { }` renames only `.card`.
+- **Not renamed:** element names, ids, attribute selectors (`[class~="x"]`), keyframe names, custom properties, and
+  anything inside `:global()`.
+- **Nesting** (native CSS nesting, kept as is) and `@media`, `@supports`, `@container`, `@layer` and `@scope` blocks are
+  renamed too. `@keyframes`, `@font-face` and the like pass through. `@import`, `@charset` and `@namespace` are errors
+  (NWCS002): link such a stylesheet as an `NwUiAsset` instead.
+- **Content Security Policy:** an external stylesheet, so `style-src 'self'` covers it; no inline styles.
+- **Managed code only:** an MSBuild task (`netstandard2.0`, runs in `dotnet build` and Visual Studio). No Node, Sass or
+  other native tools.
+
+## Built-in SCSS subset
+
+`.nwui.scss` files are compiled before the classes are renamed. What it supports follows Sass; what it doesn't is an
+error that names the feature (NWCS004), so nothing is silently different.
+
+- `//` comments, `$variables` (with `!default`, `!global` and block scope) and `#{…}` interpolation.
+- Nesting, flattened as Sass does, including `&-suffix` and `&.class`.
+- `@mixin` / `@include` with parameters, defaults, named arguments and `@content`.
+- `@use "partial"` (with `as name` or `as *`) and `@import "partial"` for `_partial.scss` files next to the component or
+  in `NetWasmUIContribStylesScssLoadPaths`.
+- `mix()` and `rgba($color, $alpha)`: computed for literal colours, otherwise written as `color-mix()` /
+  `rgb(from …)`.
+
+Not supported: `@if`, `@each`, `@for`, `@while`, `@function`, `@extend` and placeholders, maps, arithmetic outside
+`calc()` (NWCS005), `sass:` modules and Sass-only functions such as `darken()`.
+
+## Settings
+
+| Property | Default | |
+|---|---|---|
+| `NetWasmUIContribStyles` | `true` | `false` turns the package off. |
+| `NetWasmUIContribStylesScssLoadPaths` | | Folders for SCSS `@use` and `@import`, separated by `;`. |
+
+## Diagnostics
+
+| Code | |
+|---|---|
+| NWCS001 | CSS or SCSS syntax error |
+| NWCS002 | `@import`, `@charset` or `@namespace` in component styles |
+| NWCS003 | `&-suffix` in plain CSS (use `.nwui.scss`) |
+| NWCS004 | An SCSS feature the built-in compiler doesn't support |
+| NWCS005 | SCSS arithmetic outside `calc()` |
+| NWCS006 | Undefined variable, mixin or module |
+| NWCS007 | A partial that can't be found |
+| NWCS008 | (warning) A side stylesheet with no component next to it |
+| NWCS009 | A rule that names none of the component's classes |
+| NWCS010 | `:deep()`, which needs the scope attribute (below) |
+| NWCS011 | Two classes that would get the same constant name |
+
+## What waits for NetWasm.UI
+
+Two things need NetWasm.UI's template compiler, proposed there as a small, generic hook
+([#120](https://github.com/matengo/NetWasm.UI/issues/120)):
+
+- **`<style>` blocks inside a `.nwui` file.** Today a `<style>` beside the root element is a template error.
+- **Scoping without touching the markup:** a scope attribute on every element of the component, written into the
+  template's static HTML, so `.title` works without `class="@CardCss.Title"`, and `:deep()` can reach into a child.
+  The attribute scoping is already here (`CssScoper`, tested) and will be used when the hook exists.
+
+## Repository layout
+
+- `src/NetWasm.UI.Contrib.Styles`: the package (the `BundleStyles` task, CSS parser, class renaming, SCSS subset, build
+  props and targets).
+- `tests/NetWasm.UI.Contrib.Styles.Tests`: unit tests.
+- `samples/StylesSample`: an app with three styled components, used by the browser test.
+- `tests/e2e`: a Playwright script that checks the computed styles in Chromium, Firefox and WebKit.
+
+```powershell
+dotnet test tests/NetWasm.UI.Contrib.Styles.Tests
+dotnet publish samples/StylesSample -c Release
+node tests/e2e/styles-e2e.mjs <path to playwright package> samples/StylesSample/bin/Release/net10.0-netwasm/publish
+```
+
+## License
+
+MIT

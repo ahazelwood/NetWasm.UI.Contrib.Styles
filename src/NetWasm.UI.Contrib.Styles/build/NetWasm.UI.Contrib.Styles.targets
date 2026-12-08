@@ -1,0 +1,78 @@
+<Project>
+  <!-- NetWasm.UI.Contrib.Styles. A side stylesheet next to a component (Card.nwui.css, or Card.nwui.scss for the
+       built-in SCSS subset) is compiled with its classes renamed for that component (.title becomes
+       .title-k3x9a0qe), and the new names are generated as C# constants (CardCss.Title) for the component to use:
+       <h2 class="@CardCss.Title">.
+
+       All of a project's component styles go into one stylesheet, <AssemblyName>.styles.css, added to the project's
+       NwUiAsset items: NwUi serves it at _content/<PackageId>/, packs it with libraries, and NwUi.Browser links it
+       from index.html when the app is published. -->
+
+  <PropertyGroup>
+    <_NetWasmUIContribStylesTask>$(MSBuildThisFileDirectory)..\tasks\netstandard2.0\NetWasm.UI.Contrib.Styles.dll</_NetWasmUIContribStylesTask>
+    <!-- In this repository the targets are imported from src/NetWasm.UI.Contrib.Styles/build, next to the built task. -->
+    <_NetWasmUIContribStylesTaskInRepo>$(MSBuildThisFileDirectory)..\bin\$(Configuration)\netstandard2.0\NetWasm.UI.Contrib.Styles.dll</_NetWasmUIContribStylesTaskInRepo>
+    <_NetWasmUIContribStylesDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(BaseIntermediateOutputPath)', 'nwui-styles', '$(Configuration)', '$(TargetFramework)'))</_NetWasmUIContribStylesDir>
+    <_NetWasmUIContribStylesCss>$(_NetWasmUIContribStylesDir)$(AssemblyName).styles.css</_NetWasmUIContribStylesCss>
+    <_NetWasmUIContribStylesCode>$(_NetWasmUIContribStylesDir)$(AssemblyName).styles.g.cs</_NetWasmUIContribStylesCode>
+  </PropertyGroup>
+
+  <UsingTask TaskName="NetWasm.UI.Contrib.Styles.BundleStyles" AssemblyFile="$(_NetWasmUIContribStylesTask)"
+             Condition="Exists('$(_NetWasmUIContribStylesTask)')" />
+  <!-- Out of process, so rebuilding the task in this repository doesn't find it locked by a build node. -->
+  <UsingTask TaskName="NetWasm.UI.Contrib.Styles.BundleStyles" AssemblyFile="$(_NetWasmUIContribStylesTaskInRepo)" TaskFactory="TaskHostFactory"
+             Condition="!Exists('$(_NetWasmUIContribStylesTask)')" />
+
+  <ItemGroup Condition="'$(NetWasmUIContribStyles)' != 'false'">
+    <NetWasmUIContribStylesSideFile Include="**\*.nwui.css;**\*.nwui.scss" Exclude="bin\**;obj\**;$(BaseIntermediateOutputPath)**;$(BaseOutputPath)**" />
+  </ItemGroup>
+  <!-- Declared up front: NwUi reads @(NwUiAsset) before this package's targets run. -->
+  <ItemGroup Condition="'@(NetWasmUIContribStylesSideFile)' != ''">
+    <NwUiAsset Include="$(_NetWasmUIContribStylesCss)" />
+  </ItemGroup>
+
+  <Target Name="_NetWasmUIContribStylesInputs">
+    <ItemGroup>
+      <_NetWasmUIContribStylesTemplate Remove="@(_NetWasmUIContribStylesTemplate)" />
+      <_NetWasmUIContribStylesTemplate Include="@(AdditionalFiles)" Condition="'%(Extension)' == '.nwui'" />
+      <_NetWasmUIContribStylesLoadPath Remove="@(_NetWasmUIContribStylesLoadPath)" />
+      <_NetWasmUIContribStylesLoadPath Include="$(NetWasmUIContribStylesScssLoadPaths)" />
+      <!-- Templates (for @namespace), side files, and partials anywhere in the project or the load paths. -->
+      <_NetWasmUIContribStylesInput Remove="@(_NetWasmUIContribStylesInput)" />
+      <_NetWasmUIContribStylesInput Include="@(_NetWasmUIContribStylesTemplate);@(NetWasmUIContribStylesSideFile)" />
+      <_NetWasmUIContribStylesInput Include="**\*.scss" Exclude="bin\**;obj\**" />
+      <_NetWasmUIContribStylesInput Include="%(_NetWasmUIContribStylesLoadPath.FullPath)\**\*.scss" Condition="'@(_NetWasmUIContribStylesLoadPath)' != ''" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="_NetWasmUIContribStylesBuild" DependsOnTargets="_NetWasmUIContribStylesInputs"
+          Condition="'@(NetWasmUIContribStylesSideFile)' != '' and '$(DesignTimeBuild)' != 'true'"
+          Inputs="@(_NetWasmUIContribStylesInput);$(MSBuildThisFileFullPath)"
+          Outputs="$(_NetWasmUIContribStylesCss);$(_NetWasmUIContribStylesCode)">
+    <BundleStyles Templates="@(_NetWasmUIContribStylesTemplate)" SideFiles="@(NetWasmUIContribStylesSideFile)"
+                  LoadPaths="@(_NetWasmUIContribStylesLoadPath)" ProjectDirectory="$(MSBuildProjectDirectory)"
+                  AssemblyName="$(AssemblyName)" RootNamespace="$(RootNamespace)"
+                  OutputFile="$(_NetWasmUIContribStylesCss)" CodeFile="$(_NetWasmUIContribStylesCode)" />
+  </Target>
+
+  <!-- Before compiling (the constants), and before NwUi collects the project's assets (the stylesheet). A design-time
+       build doesn't run the task but still sees the constants from the last build. -->
+  <Target Name="NetWasmUIContribStylesBundle" DependsOnTargets="_NetWasmUIContribStylesBuild"
+          BeforeTargets="CoreCompile;GetNwUiAssets" Condition="'@(NetWasmUIContribStylesSideFile)' != ''">
+    <ItemGroup>
+      <Compile Include="$(_NetWasmUIContribStylesCode)" Condition="Exists('$(_NetWasmUIContribStylesCode)')" />
+      <FileWrites Include="$(_NetWasmUIContribStylesCss);$(_NetWasmUIContribStylesCode)" />
+    </ItemGroup>
+  </Target>
+
+  <!-- NwUi serves an asset at its path below the project; the stylesheet is in obj/, so it gets a short path:
+       _content/<PackageId>/<AssemblyName>.styles.css. -->
+  <Target Name="_NetWasmUIContribStylesAssetPath" AfterTargets="_NwUiComputeOwnAssets"
+          Condition="'@(NetWasmUIContribStylesSideFile)' != ''">
+    <ItemGroup>
+      <_NwUiOwnAsset Condition="'%(_NwUiOwnAsset.Identity)' == '$(_NetWasmUIContribStylesCss)'">
+        <AssetPath>$(AssemblyName).styles.css</AssetPath>
+      </_NwUiOwnAsset>
+    </ItemGroup>
+  </Target>
+</Project>

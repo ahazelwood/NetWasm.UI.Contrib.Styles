@@ -1,0 +1,2 @@
+.panel { padding: 7px; }
+:global(body) .panel { margin-top: 3px; }
