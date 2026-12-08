@@ -687,7 +687,7 @@ internal sealed class ScssCompiler
             }
         }
 
-        throw Error("NWCS007", $"Can't find '{url}' (looked for _{stem}.scss and {stem}.scss next to the file and in NetWasmUIScssLoadPaths).", at);
+        throw Error("NWCS007", $"Can't find '{url}' (looked for _{stem}.scss and {stem}.scss next to the file and in NetWasmUIContribStylesScssLoadPaths).", at);
     }
 
     private static string DefaultNamespace(string url)

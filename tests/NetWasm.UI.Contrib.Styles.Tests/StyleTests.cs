@@ -6,7 +6,8 @@ namespace NetWasm.UI.Contrib.Styles.Tests;
 /// <summary>The BundleStyles task's CSS, SCSS, class renaming, generated constants and attribute scoping.</summary>
 public class StyleTests
 {
-    private const string Dir = "C:\\p\\";
+    // A project folder in the platform's own path form (C:\p\ on Windows, /p/ elsewhere); the files are in memory.
+    private static readonly string Dir = Path.Combine(Path.GetPathRoot(Environment.CurrentDirectory)!, "p") + Path.DirectorySeparatorChar;
 
     private static string Suffix => StyleScope.Suffix("App", Dir + "Card.nwui", Dir);
 
@@ -18,9 +19,9 @@ public class StyleTests
             files["Card.nwui"] = "<div></div>";
         }
 
-        var templates = files.Where(f => f.Key.EndsWith(".nwui", StringComparison.Ordinal)).Select(f => (Dir + f.Key.Replace('/', '\\'), f.Value));
+        var templates = files.Where(f => f.Key.EndsWith(".nwui", StringComparison.Ordinal)).Select(f => (Dir + f.Key.Replace('/', Path.DirectorySeparatorChar), f.Value));
         var sides = files.Where(f => f.Key.EndsWith(".nwui.css", StringComparison.Ordinal) || f.Key.EndsWith(".nwui.scss", StringComparison.Ordinal))
-            .Select(f => (Dir + f.Key.Replace('/', '\\'), f.Value));
+            .Select(f => (Dir + f.Key.Replace('/', Path.DirectorySeparatorChar), f.Value));
         return StyleBundler.Bundle(
             templates,
             sides,
@@ -336,6 +337,40 @@ public class StyleTests
         var result = Run(files, new[] { Dir + "shared" });
         Assert.Empty(result.Diagnostics);
         Assert.Equal(".a-" + Suffix + "{margin: 3px;}", Rules(result.Css));
+    }
+
+    [Fact]
+    public void Scss_partials_are_found_on_disk()
+    {
+        // Real files and the task's own way of reading them, so the platform's path handling is what's tested.
+        var root = Path.Combine(Path.GetTempPath(), "nwcs-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(root, "Pages", "theme"));
+            Directory.CreateDirectory(Path.Combine(root, "shared"));
+            File.WriteAllText(Path.Combine(root, "Pages", "_colors.scss"), "$primary: #336699;");
+            File.WriteAllText(Path.Combine(root, "Pages", "theme", "_index.scss"), "$radius: 6px;");
+            File.WriteAllText(Path.Combine(root, "shared", "_vars.scss"), "$x: 3px;");
+            var card = Path.Combine(root, "Pages", "Card.nwui");
+            var scss = "@use \"colors\";\n@use \"theme\" as *;\n@use \"vars\";\n.a { color: colors.$primary; border-radius: $radius; margin: vars.$x; }";
+
+            var result = StyleBundler.Bundle(
+                new[] { (card, "<div></div>") },
+                new[] { (card + ".scss", scss) },
+                "App",
+                root,
+                "App",
+                new[] { Path.Combine(root, "shared") },
+                path => File.Exists(path) ? File.ReadAllText(path) : null);
+
+            Assert.Empty(result.Diagnostics);
+            var suffix = StyleScope.Suffix("App", card, root);
+            Assert.Equal(".a-" + suffix + "{color: #336699;border-radius: 6px;margin: 3px;}", Rules(result.Css));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
     }
 
     [Theory]
