@@ -1,0 +1,5 @@
+@* Card and Badge both use a .label class, and so does the paragraph below: each rule matches its own component only. *@
+<div class="@ScopingDemoCss.Demo">
+    <Card Title="Scoped by default" Text="Card's .label is rose: .card .label" />
+    <p class="label">A plain <code>.label</code> outside the components: none of their rules reach it.</p>
+</div>

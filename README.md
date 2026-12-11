@@ -31,11 +31,26 @@ other's elements, a parent's rules don't reach into its children, and page style
 affected.
 
 ```xml
-<PackageReference Include="NetWasm.UI.Contrib.Styles" Version="0.1.0" PrivateAssets="all" />
+<PackageReference Include="NwUi.Contrib.Styles" Version="0.1.0" PrivateAssets="all" />
 ```
 
-It is a build-time package: nothing is added to the app's Wasm. A component library references it the same way; the
-library's consumers don't need it, they get the library's compiled stylesheet.
+The package ID is `NwUi.Contrib.Styles`, like NetWasm.UI's own `NwUi` packages: the `NetWasm.` prefix on nuget.org
+belongs to the NetWasm toolchain. The repository, assemblies, namespace (`NetWasm.UI.Contrib`) and MSBuild property
+names keep the NetWasm.UI name.
+
+It is a build-time package: it adds no runtime code. A component library references it the same way; the library's
+consumers don't need it, they get the library's compiled stylesheet.
+
+Each `class="@CardCss.Title"` is a dynamic attribute in the template, which has a small Wasm cost. On the sample, the
+first one added about 200 bytes (Brotli) and each further one about 40 bytes, against literal class names. The scope
+attribute described under [What waits for NetWasm.UI](#what-waits-for-netwasmui) would remove that cost.
+
+Built and tested against `NwUi` 0.20.0, the oldest supported version. CI also builds the sample against the newest
+`NwUi` and `NetWasm.Sdk` on nuget.org every week.
+
+**Using an AI coding agent?** Give it [llms-full.txt](https://ahazelwood.github.io/NetWasm.UI.Contrib.Styles/llms-full.txt) (all the docs in one file) or the
+[agent skill](https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles/tree/main/skills/nwui-contrib-styles), and see
+[AI coding assistants](https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles/blob/main/docs/ai-assistants.md) for lines to add to your project's `AGENTS.md`.
 
 ## How it works
 
@@ -59,6 +74,14 @@ library's consumers don't need it, they get the library's compiled stylesheet.
 - **Managed code only:** an MSBuild task (`netstandard2.0`, runs in `dotnet build` and Visual Studio). No Node, Sass or
   other native tools.
 
+### With NwUi's dev server
+
+The package lists its side files and SCSS partials (`_tokens.scss`, also in `NetWasmUIContribStylesScssLoadPaths`;
+`.sass` partials with the Sass package) as `NwUiAssetSource` items. With an NwUi whose dev servers read them
+(`nwui-dev`, `UseNetWasmUIDevServer`), an edit to one of them rebuilds only the stylesheet and swaps it in the open
+page, without a reload. An edit that adds or removes a class changes the generated constants, so the app is rebuilt
+and reloaded as usual. An NwUi without that ignores the items.
+
 ## Built-in SCSS subset
 
 `.nwui.scss` files are compiled before the classes are renamed. What it supports follows Sass; what it doesn't is an
@@ -73,7 +96,21 @@ error that names the feature (NWCS004), so nothing is silently different.
   `rgb(from …)`.
 
 Not supported: `@if`, `@each`, `@for`, `@while`, `@function`, `@extend` and placeholders, maps, arithmetic outside
-`calc()` (NWCS005), `sass:` modules and Sass-only functions such as `darken()`.
+`calc()` (NWCS005), `sass:` modules and Sass-only functions such as `darken()`. For these, use the Sass package (below).
+
+## Full Sass: NwUi.Contrib.Styles.Sass
+
+For everything Sass can do, reference the opt-in sister package instead. `.nwui.scss` files are then compiled by
+[Dart Sass](https://sass-lang.com/dart-sass), then scoped exactly as above:
+
+```xml
+<PackageReference Include="NwUi.Contrib.Styles.Sass" Version="0.1.0" PrivateAssets="all" />
+```
+
+It brings this package with it. Dart Sass's standalone build for the machine (about 4.5 MB, no Node) is downloaded at
+the first build, checked against a pinned SHA-256, and kept in the NuGet packages folder; an installed Sass can be used
+instead. Sass errors and warnings are NWCS201 to NWCS206, at the file, line and column Sass gives. Design, settings and
+diagnostics: [docs/sass.md](docs/sass.md). Without it, this package has no native tools and downloads nothing.
 
 ## Settings
 
@@ -98,29 +135,89 @@ Not supported: `@if`, `@each`, `@for`, `@while`, `@function`, `@extend` and plac
 | NWCS010 | `:deep()`, which needs the scope attribute (below) |
 | NWCS011 | Two classes that would get the same constant name |
 
+## Browser targets (opt-in)
+
+The stylesheet is written as you write it: native nesting stays nested, `oklch()` stays `oklch()`. To lower modern
+syntax for the browsers your app supports, add vendor prefixes and minify in Release, reference the companion package
+[NwUi.Contrib.Styles.Targets](src/NetWasm.UI.Contrib.Styles.Targets/README.md) instead. It runs the bundled
+stylesheet through [Lightning CSS](https://lightningcss.dev), downloaded on first use (no Node) and checked against a
+pinned SHA-256:
+
+```xml
+<PackageReference Include="NwUi.Contrib.Styles.Targets" Version="0.1.0" PrivateAssets="all" />
+<PropertyGroup>
+  <NetWasmUIContribStylesBrowsers>chrome >= 100, firefox >= 100, safari >= 15</NetWasmUIContribStylesBrowsers>
+</PropertyGroup>
+```
+
+This package stays managed-only; without the companion, nothing changes. The design (binary, pinning, the
+post-bundle step it hooks into, errors NWCS101 to NWCS106, incremental builds) is in
+[docs/browser-targets.md](docs/browser-targets.md).
+
 ## What waits for NetWasm.UI
 
-Two things need NetWasm.UI's template compiler, proposed there as a small, generic hook
+These need NetWasm.UI itself, proposed there as a small, generic hook
 ([#120](https://github.com/matengo/NetWasm.UI/issues/120)):
 
 - **`<style>` blocks inside a `.nwui` file.** Today a `<style>` beside the root element is a template error.
 - **Scoping without touching the markup:** a scope attribute on every element of the component, written into the
   template's static HTML, so `.title` works without `class="@CardCss.Title"`, and `:deep()` can reach into a child.
   The attribute scoping is already here (`CssScoper`, tested) and will be used when the hook exists.
+- **A served path for a generated asset.** NwUi serves an asset at its path below the project, and the stylesheet is
+  in `obj/`. To serve it at `_content/<PackageId>/<AssemblyName>.styles.css`, the package changes an item of a private
+  NwUi target. If a later NwUi changes that target, the stylesheet is still served and linked, at a longer path under
+  `obj/` (CI checks both). The package already sets `AssetPath` on its `NwUiAsset`, for when NwUi honours it.
 
 ## Repository layout
 
 - `src/NetWasm.UI.Contrib.Styles`: the package (the `BundleStyles` task, CSS parser, class renaming, SCSS subset, build
   props and targets).
 - `tests/NetWasm.UI.Contrib.Styles.Tests`: unit tests.
-- `samples/StylesSample`: an app with three styled components, used by the browser test.
-- `tests/e2e`: a Playwright script that checks the computed styles in Chromium, Firefox and WebKit.
+- `samples/StylesSample`, `samples/SassSample`, `samples/StylesTargetsSample`: the examples, one app per package (the
+  Sass and Targets packages change the whole app's build). Each page shows a live demo from the app's `Demos` folder
+  next to its real files, in the shell of `samples/Shared`, laid out like NetWasm.UI's own site.
+- `tests/e2e`: Playwright scripts that check every example page in Chromium, Firefox and WebKit: the computed styles,
+  the files shown, the page titles, and the layout at 375px. `pages-e2e.mjs` checks the three apps as one site, the
+  way GitHub Pages serves it.
+- `src/NetWasm.UI.Contrib.Styles.Targets`, `tests/NetWasm.UI.Contrib.Styles.Targets.Tests`,
+  `samples/StylesTargetsSample` and `tests/e2e/targets-e2e.mjs`: the browser targets package, its tests, examples and
+  browser test (see [docs/browser-targets.md](docs/browser-targets.md)).
+- `src/NetWasm.UI.Contrib.Styles.Sass`, `tests/NetWasm.UI.Contrib.Styles.Sass.Tests`, `samples/SassSample` and
+  `tests/e2e/sass-e2e.mjs`: the Sass package, its tests (some download and run Dart Sass), and examples whose styles
+  need full Sass.
+- `tools/coverage.mjs`: the coverage check. `tools/pages.mjs` puts the three published apps together as one site for
+  GitHub Pages (the main app at the root, `sass/`, `targets/`).
+- `skills/nwui-contrib-styles` and `llms.txt`: the docs for AI coding agents (the examples site also publishes
+  `llms-full.txt`). `AGENTS.md` is for agents working on this repository.
+
+Every change comes with tests, and CI fails if coverage drops below the minimums in `coverage.json`
+(`tools/coverage.mjs` checks the C# results). [AGENTS.md](AGENTS.md) says what each kind of change needs tested.
 
 ```powershell
 dotnet test tests/NetWasm.UI.Contrib.Styles.Tests
 dotnet publish samples/StylesSample -c Release
 node tests/e2e/styles-e2e.mjs <path to playwright package> samples/StylesSample/bin/Release/net10.0-netwasm/publish
+dotnet test tests/NetWasm.UI.Contrib.Styles.Sass.Tests
+dotnet publish samples/SassSample -c Release
+node tests/e2e/sass-e2e.mjs <path to playwright package> samples/SassSample/bin/Release/net10.0-netwasm/publish
 ```
+
+## Releasing
+
+`.github/workflows/release.yml` publishes both packages to NuGet when a `v*` tag is pushed, after every CI check passes on the
+tag, and creates a GitHub release with the package attached. NuGet uses Trusted Publishing, so no API key is
+stored: it needs a Trusted Publishing policy on nuget.org (owner `ahazelwood`, repository
+`NetWasm.UI.Contrib.Styles`, workflow `release.yml`, packages `NwUi.Contrib.Styles`, `NwUi.Contrib.Styles.Sass` and
+`NwUi.Contrib.Styles.Targets`) and the repository variable `NUGET_USER` (your nuget.org profile name).
+
+1. `VersionPrefix` in `Directory.Build.props` is the version being released (`0.2.0` for `v0.2.0` or
+   `v0.2.0-preview.1`); the workflow refuses to publish otherwise.
+2. Tag the commit on `main` and push the tag: `git tag v0.1.0 && git push origin v0.1.0`.
+
+The release also deploys the [examples site](https://ahazelwood.github.io/NetWasm.UI.Contrib.Styles/) (with
+`llms.txt` and `llms-full.txt`) to GitHub Pages, from the site the CI `pages` job assembled and tested. Run the
+"Examples site" workflow (`pages.yml`) to update it between releases. Both need Pages enabled with "GitHub Actions"
+as the source (Settings > Pages).
 
 ## License
 

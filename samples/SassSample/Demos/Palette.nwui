@@ -1,0 +1,6 @@
+@* One button class per entry of the $colors map in Palette.nwui.scss. *@
+<div class="@PaletteCss.Palette">
+    <button type="button" class="@PaletteCss.BtnPrimary">Primary</button>
+    <button type="button" class="@PaletteCss.BtnWarning">Warning</button>
+    <button type="button" class="@PaletteCss.BtnDanger">Danger</button>
+</div>

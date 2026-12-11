@@ -1,0 +1,17 @@
+/* Plain CSS, written for today's browsers: native nesting, oklch(), color-mix(), a media query range, and
+   user-select (still prefixed in Safari). The project's browsers need all of it lowered. */
+.card {
+    padding: 1.1rem 1.25rem;
+    border: 2px solid oklch(72% 0.16 300);
+    border-radius: 12px;
+    background: color-mix(in srgb, oklch(72% 0.16 300) 14%, #161626);
+    user-select: none;
+
+    & .title { margin: 0 0 .5rem; font-size: 1.15rem; font-style: italic; }
+
+    .label { margin: 0 0 .5rem; color: oklch(72% 0.16 300); }
+
+    @media (width >= 1px) {
+        & .note { margin: 0; color: #9a9ab5; text-decoration-line: underline; }
+    }
+}

@@ -1,0 +1,65 @@
+<Project>
+  <!-- NwUi.Contrib.Styles.Targets. NwUi.Contrib.Styles bundles a project's component styles into
+       NetWasmUIContribStylesBundleFile; this step runs it through Lightning CSS and writes the served stylesheet,
+       NetWasmUIContribStylesFile, before NwUi collects it. See docs/browser-targets.md. -->
+
+  <PropertyGroup>
+    <!-- The browsers NwUi itself runs in (NwUi.Browser's README: Wasm exception handling with exnref). Older browsers
+         can't start the app, so lowering CSS for them only adds bytes. -->
+    <NetWasmUIContribStylesBrowsers Condition="'$(NetWasmUIContribStylesBrowsers)' == ''">chrome >= 137, edge >= 137, firefox >= 131, safari >= 18.4, ios_saf >= 18.4</NetWasmUIContribStylesBrowsers>
+    <NetWasmUIContribStylesMinify Condition="'$(NetWasmUIContribStylesMinify)' == '' and '$(Configuration)' == 'Release'">true</NetWasmUIContribStylesMinify>
+    <NetWasmUIContribStylesMinify Condition="'$(NetWasmUIContribStylesMinify)' == ''">false</NetWasmUIContribStylesMinify>
+    <NetWasmUIContribStylesLightningCssRegistry Condition="'$(NetWasmUIContribStylesLightningCssRegistry)' == ''">https://registry.npmjs.org/</NetWasmUIContribStylesLightningCssRegistry>
+
+    <_NetWasmUIContribStylesTargetsTask>$(MSBuildThisFileDirectory)..\tasks\netstandard2.0\NetWasm.UI.Contrib.Styles.Targets.dll</_NetWasmUIContribStylesTargetsTask>
+    <_NetWasmUIContribStylesTargetsInPackage Condition="Exists('$(_NetWasmUIContribStylesTargetsTask)')">true</_NetWasmUIContribStylesTargetsInPackage>
+    <!-- In this repository the targets are imported from src/NetWasm.UI.Contrib.Styles.Targets/build. -->
+    <_NetWasmUIContribStylesTargetsTask Condition="'$(_NetWasmUIContribStylesTargetsInPackage)' != 'true'">$(MSBuildThisFileDirectory)..\bin\$(Configuration)\netstandard2.0\NetWasm.UI.Contrib.Styles.Targets.dll</_NetWasmUIContribStylesTargetsTask>
+
+    <!-- The download is cached in this package's own folder in the NuGet packages folder (one per machine and package
+         version), or in obj/ when that can't be written. In this repository: the project's obj/. -->
+    <NetWasmUIContribStylesLightningCssCache Condition="'$(NetWasmUIContribStylesLightningCssCache)' == '' and '$(_NetWasmUIContribStylesTargetsInPackage)' == 'true'">$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', 'lightningcss'))</NetWasmUIContribStylesLightningCssCache>
+    <NetWasmUIContribStylesLightningCssCache Condition="'$(NetWasmUIContribStylesLightningCssCache)' == ''">$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', 'obj', 'lightningcss'))</NetWasmUIContribStylesLightningCssCache>
+    <_NetWasmUIContribStylesLightningCssFallback>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(BaseIntermediateOutputPath)', 'lightningcss'))</_NetWasmUIContribStylesLightningCssFallback>
+  </PropertyGroup>
+
+  <UsingTask TaskName="NetWasm.UI.Contrib.LightningCss" AssemblyFile="$(_NetWasmUIContribStylesTargetsTask)"
+             Condition="'$(_NetWasmUIContribStylesTargetsInPackage)' == 'true'" />
+  <UsingTask TaskName="NetWasm.UI.Contrib.LightningCss" AssemblyFile="$(_NetWasmUIContribStylesTargetsTask)" TaskFactory="TaskHostFactory"
+             Condition="'$(_NetWasmUIContribStylesTargetsInPackage)' != 'true'" />
+
+  <!-- An older NwUi.Contrib.Styles, without the post-bundle step, would never run this package's step. -->
+  <Target Name="_NetWasmUIContribStylesTargetsCheck" BeforeTargets="CoreCompile"
+          Condition="'@(NetWasmUIContribStylesSideFile)' != '' and '$(NetWasmUIContribStylesBundleFile)' == ''">
+    <Error Code="NWCS106" File="$(MSBuildProjectFullPath)"
+           Text="NwUi.Contrib.Styles.Targets needs NwUi.Contrib.Styles with the post-bundle step: reference the same version of both." />
+  </Target>
+
+  <!-- The settings, in a file that changes only when they do, so changing one reruns the step. -->
+  <Target Name="_NetWasmUIContribStylesLightningCssSettings">
+    <PropertyGroup>
+      <_NetWasmUIContribStylesLightningCssStamp>$([System.IO.Path]::GetDirectoryName('$(NetWasmUIContribStylesBundleFile)'))\lightningcss.settings</_NetWasmUIContribStylesLightningCssStamp>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(_NetWasmUIContribStylesLightningCssStamp)" Overwrite="true" WriteOnlyWhenDifferent="true"
+                      Lines="enabled=$(NetWasmUIContribStylesBrowserTargets);browsers=$(NetWasmUIContribStylesBrowsers);minify=$(NetWasmUIContribStylesMinify);binary=$(NetWasmUIContribStylesLightningCss)" />
+    <ItemGroup>
+      <FileWrites Include="$(_NetWasmUIContribStylesLightningCssStamp)" />
+    </ItemGroup>
+  </Target>
+
+  <!-- The post-bundle step (added to NetWasmUIContribStylesPostBundleTargets in this package's .props). Runs only
+       when the bundle, the settings, or this package changed. -->
+  <Target Name="NetWasmUIContribStylesLightningCss" DependsOnTargets="_NetWasmUIContribStylesLightningCssSettings"
+          Condition="'@(NetWasmUIContribStylesSideFile)' != '' and '$(DesignTimeBuild)' != 'true'"
+          Inputs="$(NetWasmUIContribStylesBundleFile);$(_NetWasmUIContribStylesLightningCssStamp);$(MSBuildThisFileFullPath);$(_NetWasmUIContribStylesTargetsTask)"
+          Outputs="$(NetWasmUIContribStylesFile)">
+    <Copy SourceFiles="$(NetWasmUIContribStylesBundleFile)" DestinationFiles="$(NetWasmUIContribStylesFile)"
+          Condition="'$(NetWasmUIContribStylesBrowserTargets)' == 'false'" />
+    <LightningCss Condition="'$(NetWasmUIContribStylesBrowserTargets)' != 'false'"
+                  InputFile="$(NetWasmUIContribStylesBundleFile)" OutputFile="$(NetWasmUIContribStylesFile)"
+                  Browsers="$(NetWasmUIContribStylesBrowsers)" Minify="$(NetWasmUIContribStylesMinify)"
+                  Executable="$(NetWasmUIContribStylesLightningCss)" Registry="$(NetWasmUIContribStylesLightningCssRegistry)"
+                  CacheDirectory="$(NetWasmUIContribStylesLightningCssCache)" FallbackCacheDirectory="$(_NetWasmUIContribStylesLightningCssFallback)"
+                  ProjectDirectory="$(MSBuildProjectDirectory)" ProjectFile="$(MSBuildProjectFullPath)" />
+  </Target>
+</Project>

@@ -1,0 +1,11 @@
+.card {
+    padding: 1.1rem 1.25rem;
+    border: 1px solid #3a3a5c;
+    border-radius: 12px;
+    background: #1d1d31;
+}
+
+.title { margin: 0 0 .4rem; font-size: 1.1rem; }
+
+/* Reaches Card's own .label only: Badge's .label inside the card has another name. */
+.card .label { margin: 0 0 .8rem; color: #ff8fa3; }

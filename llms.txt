@@ -1,0 +1,31 @@
+# NwUi.Contrib.Styles
+
+> Scoped component styles for NetWasm.UI apps: a CSS or SCSS stylesheet next to a component (`Card.nwui.css` next to `Card.nwui`) has its classes renamed for that component alone, and the new names are generated as C# constants (`CardCss.Title`) for its template. Build-time only, no Node. Opt-in sister packages add full Sass (`NwUi.Contrib.Styles.Sass`, Dart Sass) and lowering for older browsers (`NwUi.Contrib.Styles.Targets`, Lightning CSS).
+
+Key facts for code generation:
+
+- The NuGet package is `NwUi.Contrib.Styles` (`<PackageReference Include="NwUi.Contrib.Styles" Version="0.1.0" PrivateAssets="all" />`). Its task's namespace is `NetWasm.UI.Contrib`, but there is nothing to import: `CardCss` is generated in the component's own namespace. It needs NwUi and NwUi.Browser 0.20.0 or later. Nothing goes in `index.html` or `Program.cs`.
+- The side file is `Card.nwui.css` or `Card.nwui.scss`, next to `Card.nwui`. In the template write `class="@CardCss.Title"`, never `class="title"` (the class was renamed). `card-title` becomes `CardCss.CardTitle`.
+- Every rule must name one of the component's classes (`.card h2`, not `h2`: NWCS009). Use `:global(...)` for page-wide conditions, such as `:global([data-theme="light"]) .card`.
+- A parent's rules don't reach into a child component. No `<style>` in `.nwui` files and no `<link>` to add: NwUi.Browser links `<AssemblyName>.styles.css` when the app is published.
+- The built-in SCSS is a subset: variables, nesting with `&-suffix`, mixins with `@content`, `@use` partials, `rgba()` and `mix()`. No `@if`, `@each`, `@function`, maps or arithmetic outside `calc()`: reference `NwUi.Contrib.Styles.Sass` for those.
+- Errors are NWCS001 to NWCS011 (main), NWCS101 to NWCS106 (Targets), NWCS201 to NWCS206 (Sass), at the side file's line and column.
+- All docs in one file: [llms-full.txt](https://ahazelwood.github.io/NetWasm.UI.Contrib.Styles/llms-full.txt). An agent skill: [skills/nwui-contrib-styles/SKILL.md](https://raw.githubusercontent.com/ahazelwood/NetWasm.UI.Contrib.Styles/main/skills/nwui-contrib-styles/SKILL.md). NetWasm.UI itself: [llms.txt](https://matengo.github.io/NetWasm.UI/llms.txt).
+
+## Docs
+
+- [README](https://raw.githubusercontent.com/ahazelwood/NetWasm.UI.Contrib.Styles/main/README.md): the package: side stylesheets, constants, how it works, the SCSS subset, settings, diagnostics
+- [Full Sass](https://raw.githubusercontent.com/ahazelwood/NetWasm.UI.Contrib.Styles/main/docs/sass.md): NwUi.Contrib.Styles.Sass: Dart Sass, settings, diagnostics
+- [Browser targets](https://raw.githubusercontent.com/ahazelwood/NetWasm.UI.Contrib.Styles/main/docs/browser-targets.md): NwUi.Contrib.Styles.Targets: Lightning CSS, browsers query, settings, diagnostics
+- [AI coding assistants](https://raw.githubusercontent.com/ahazelwood/NetWasm.UI.Contrib.Styles/main/docs/ai-assistants.md): the skill, `llms.txt`, lines for your project's `AGENTS.md`
+
+## Examples
+
+- [Live examples](https://ahazelwood.github.io/NetWasm.UI.Contrib.Styles/): one page per feature, each with its files
+- [Example sources](https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles/tree/main/samples/StylesSample/Demos): scoped classes, SCSS, classes that change, page-wide rules, what the build writes
+- [Full Sass examples](https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles/tree/main/samples/SassSample/Demos): maps and functions, loops and math
+- [Browser targets example](https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles/tree/main/samples/StylesTargetsSample/Demos): a stylesheet lowered for older browsers
+
+## Optional
+
+- [Contributing rules](https://raw.githubusercontent.com/ahazelwood/NetWasm.UI.Contrib.Styles/main/AGENTS.md): what every change to this repository needs

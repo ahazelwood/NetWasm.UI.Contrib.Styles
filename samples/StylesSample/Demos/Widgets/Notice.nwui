@@ -1,0 +1,5 @@
+<p class="@NoticeCss.Notice">@Text</p>
+
+@code {
+    public string Text { get; set; } = "";
+}

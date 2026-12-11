@@ -1,0 +1,24 @@
+@* The open item gets a second class. Items made by @foreach, and answers made later by @if, get the same scoped names. *@
+<div class="@FaqCss.Faq">
+    @foreach (var item in Items) {
+        <section class="@FaqCss.Item @(open.Value == item.Question ? FaqCss.IsOpen : null)">
+            <button type="button" class="@FaqCss.Question" @onclick="() => Toggle(item.Question)">@item.Question</button>
+            @if (open.Value == item.Question) {
+                <p class="@FaqCss.Answer">@item.Answer</p>
+            }
+        </section>
+    }
+</div>
+
+@code {
+    private static readonly (string Question, string Answer)[] Items =
+    [
+        ("Where do the styles go?", "Into one stylesheet per project, which NwUi links from index.html when the app is published."),
+        ("Do I need Node or Sass?", "No. The package is an MSBuild task in .NET: CSS and the SCSS subset are compiled in the build."),
+        ("Does it cost Wasm size?", "A little per class attribute that reads a constant: about 200 bytes for the first, 40 for each further one."),
+    ];
+
+    private readonly Signal<string?> open = new("Where do the styles go?");
+
+    private void Toggle(string question) => open.Value = open.Value == question ? null : question;
+}

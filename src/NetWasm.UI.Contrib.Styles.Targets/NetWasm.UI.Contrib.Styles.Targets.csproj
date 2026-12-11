@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The LightningCss task and the targets that run it on the bundled stylesheet. Managed code only, like the main
+       package: the Lightning CSS binary is not in the package. It is downloaded on first use, checked against the
+       SHA-256 pinned in LightningCssRelease.cs, and cached. See docs/browser-targets.md. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>NetWasm.UI.Contrib</RootNamespace>
+    <AssemblyName>NetWasm.UI.Contrib.Styles.Targets</AssemblyName>
+    <PackageId>NwUi.Contrib.Styles.Targets</PackageId>
+    <IsPackable>true</IsPackable>
+    <Description>Browser targets for NwUi.Contrib.Styles: the bundled component stylesheet is run through Lightning CSS, which lowers modern CSS (nesting, modern colours) for the browsers you list, adds vendor prefixes and minifies in Release. Opt-in; the Lightning CSS binary is downloaded on first use and checked against a pinned SHA-256. A community package, not part of NetWasm.UI.</Description>
+    <PackageTags>netwasm;wasm;webassembly;ui;signals;reactive;spa;netwasm-ui;css;scoped-css;lightningcss;browserslist;autoprefixer;minify</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <DevelopmentDependency>true</DevelopmentDependency>
+    <NoWarn>$(NoWarn);NU5100;NU5128</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Build.Utilities.Core" Version="17.14.28" PrivateAssets="all" ExcludeAssets="runtime" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Packed as a dependency whose build files are imported too (PrivateAssets none), so referencing this package
+         is enough. The two tasks are separate; nothing here uses the main assembly. -->
+    <ProjectReference Include="..\NetWasm.UI.Contrib.Styles\NetWasm.UI.Contrib.Styles.csproj" PrivateAssets="none" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="NetWasm.UI.Contrib.Styles.Targets.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="$(OutputPath)$(AssemblyName).dll" Pack="true" PackagePath="tasks/netstandard2.0" Visible="false" />
+    <None Include="build\NwUi.Contrib.Styles.Targets.props;build\NwUi.Contrib.Styles.Targets.targets" Pack="true" PackagePath="build" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+</Project>

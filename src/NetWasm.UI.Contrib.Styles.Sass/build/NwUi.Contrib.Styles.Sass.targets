@@ -1,0 +1,101 @@
+<Project>
+  <!-- NwUi.Contrib.Styles.Sass. Before NwUi.Contrib.Styles bundles a project's side stylesheets, every
+       .nwui.scss is compiled by Dart Sass to obj/nwui-sass/…, and named in its CompiledCss metadata: the bundler then
+       reads that CSS in place of the SCSS, and renames its classes as usual. .nwui.css files are left alone.
+
+       Dart Sass is the standalone build from github.com/sass/dart-sass/releases, downloaded at the first build and
+       checked against the SHA-256 below. See docs/sass.md. -->
+
+  <PropertyGroup>
+    <_NetWasmUIContribStylesSassTask>$(MSBuildThisFileDirectory)..\tasks\netstandard2.0\NetWasm.UI.Contrib.Styles.Sass.dll</_NetWasmUIContribStylesSassTask>
+    <_NetWasmUIContribStylesSassTaskInRepo>$(MSBuildThisFileDirectory)..\bin\$(Configuration)\netstandard2.0\NetWasm.UI.Contrib.Styles.Sass.dll</_NetWasmUIContribStylesSassTaskInRepo>
+    <_NetWasmUIContribStylesSassDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(BaseIntermediateOutputPath)', 'nwui-sass', '$(Configuration)', '$(TargetFramework)'))</_NetWasmUIContribStylesSassDir>
+    <NetWasmUIContribStylesSassDownloadUrl Condition="'$(NetWasmUIContribStylesSassDownloadUrl)' == ''">https://github.com/sass/dart-sass/releases/download</NetWasmUIContribStylesSassDownloadUrl>
+    <!-- Next to the package in the NuGet folder, else (no NuGet folder known) the user's local application data. -->
+    <NetWasmUIContribStylesSassCacheDirectory Condition="'$(NetWasmUIContribStylesSassCacheDirectory)' == '' and '$(NuGetPackageRoot)' != ''">$([MSBuild]::NormalizeDirectory('$(NuGetPackageRoot)', 'nwui.contrib.styles.sass', 'dart-sass'))</NetWasmUIContribStylesSassCacheDirectory>
+    <NetWasmUIContribStylesSassCacheDirectory Condition="'$(NetWasmUIContribStylesSassCacheDirectory)' == ''">$([MSBuild]::NormalizeDirectory($([System.Environment]::GetFolderPath(SpecialFolder.LocalApplicationData)), 'NwUi.Contrib.Styles.Sass', 'dart-sass'))</NetWasmUIContribStylesSassCacheDirectory>
+    <!-- The hand-over to NwUi.Contrib.Styles: its bundle runs this first. -->
+    <NetWasmUIContribStylesCompileDependsOn Condition="'$(NetWasmUIContribStylesSass)' != 'false'">$(NetWasmUIContribStylesCompileDependsOn);_NetWasmUIContribStylesSass</NetWasmUIContribStylesCompileDependsOn>
+  </PropertyGroup>
+
+  <!-- Dart Sass 1.109.0's standalone builds, by platform: the archive and its SHA-256. -->
+  <ItemGroup>
+    <_NetWasmUIContribStylesSassArchive Include="windows-x64" File="dart-sass-1.109.0-windows-x64.zip" Sha256="89f551500d8c5a030c75d5dd4cc542eb188d6df2b1e2cae8f0df929877941a2e" />
+    <_NetWasmUIContribStylesSassArchive Include="windows-arm64" File="dart-sass-1.109.0-windows-arm64.zip" Sha256="841d1cb800b8779150a7963b9524536102ae5566457e167077e527b662fdc1cf" />
+    <_NetWasmUIContribStylesSassArchive Include="macos-x64" File="dart-sass-1.109.0-macos-x64.tar.gz" Sha256="9114afd8d324d69ec7243d60fd065c9411de25252bb2d9e0b6891ce57ad94b5e" />
+    <_NetWasmUIContribStylesSassArchive Include="macos-arm64" File="dart-sass-1.109.0-macos-arm64.tar.gz" Sha256="d9bb2cf63cda4940eb0dd7c716957aa164cb600f5fb0373c0d7ca44baaa53aeb" />
+    <_NetWasmUIContribStylesSassArchive Include="linux-x64" File="dart-sass-1.109.0-linux-x64.tar.gz" Sha256="0dfa237edc701f59aaaf2799a649ae7cf8f216b05b15fd52dc980fd2ab2910e8" />
+    <_NetWasmUIContribStylesSassArchive Include="linux-arm64" File="dart-sass-1.109.0-linux-arm64.tar.gz" Sha256="be80b70da23755f7cdacd5bbe9f329f43f7cffa9783196ac537d90f19bda8ba0" />
+    <_NetWasmUIContribStylesSassArchive Include="linux-arm" File="dart-sass-1.109.0-linux-arm.tar.gz" Sha256="ba49a5a4f8a373b8e1ffb0bf6a455ad962adb809b629ffa3c3ad7131bcbd3452" />
+    <_NetWasmUIContribStylesSassArchive Include="linux-riscv64" File="dart-sass-1.109.0-linux-riscv64.tar.gz" Sha256="6b4d0907b9950944c178cbe1e529ec00f6b32dd0bc0fd9888b60740f7a0dae26" />
+    <_NetWasmUIContribStylesSassArchive Include="linux-x64-musl" File="dart-sass-1.109.0-linux-x64-musl.tar.gz" Sha256="5b20f18d9829ba34624eb8fa0472e1b2ab351cd46d38d88eb9d556e0366ac2fb" />
+    <_NetWasmUIContribStylesSassArchive Include="linux-arm64-musl" File="dart-sass-1.109.0-linux-arm64-musl.tar.gz" Sha256="bd8660f5799e8fc06d59d00ee6f8a5b409a73e145fa4aab5b51fa07a1bc8fc6e" />
+    <_NetWasmUIContribStylesSassArchive Include="linux-arm-musl" File="dart-sass-1.109.0-linux-arm-musl.tar.gz" Sha256="0a0f911b35f174ea12f031c0335fcbd4c3ea7996872d69b6fd610d38162ecb81" />
+    <_NetWasmUIContribStylesSassArchive Include="linux-riscv64-musl" File="dart-sass-1.109.0-linux-riscv64-musl.tar.gz" Sha256="716d22703fa9efc1432bd59cf4dfc441da2ad53abe36ea20257c7f95cb37e04f" />
+  </ItemGroup>
+
+  <UsingTask TaskName="NetWasm.UI.Contrib.CompileSass" AssemblyFile="$(_NetWasmUIContribStylesSassTask)"
+             Condition="Exists('$(_NetWasmUIContribStylesSassTask)')" />
+  <!-- In this repository: out of process, so rebuilding the task doesn't find it locked by a build node. -->
+  <UsingTask TaskName="NetWasm.UI.Contrib.CompileSass" AssemblyFile="$(_NetWasmUIContribStylesSassTaskInRepo)" TaskFactory="TaskHostFactory"
+             Condition="!Exists('$(_NetWasmUIContribStylesSassTask)')" />
+
+  <!-- Indented-syntax partials (_vars.sass) for NwUi's dev servers, as the main package lists .scss partials: an edit
+       to one reruns the bundle, which compiles Sass first. Plain .css stays a normal site file for the dev servers. -->
+  <ItemGroup Condition="'$(NetWasmUIContribStylesSass)' != 'false' and '@(NetWasmUIContribStylesSideFile)' != ''">
+    <NwUiAssetSource Include="**\*.sass" Exclude="bin\**;obj\**;$(BaseIntermediateOutputPath)**;$(BaseOutputPath)**"
+                     BuildTarget="NetWasmUIContribStylesBundle" Asset="$(_NetWasmUIContribStylesCss)" Compile="$(_NetWasmUIContribStylesCode)" />
+  </ItemGroup>
+  <Target Name="_NetWasmUIContribStylesSassLoadPathSources" BeforeTargets="GetNwUiAssetSources"
+          Condition="'$(NetWasmUIContribStylesSass)' != 'false' and '@(NetWasmUIContribStylesSideFile)' != '' and '$(NetWasmUIContribStylesScssLoadPaths)' != ''">
+    <ItemGroup>
+      <_NetWasmUIContribStylesSassSourceDir Remove="@(_NetWasmUIContribStylesSassSourceDir)" />
+      <_NetWasmUIContribStylesSassSourceDir Include="$(NetWasmUIContribStylesScssLoadPaths)" />
+      <NwUiAssetSource Include="%(_NetWasmUIContribStylesSassSourceDir.FullPath)\**\*.sass" BuildTarget="NetWasmUIContribStylesBundle"
+                       Asset="$(_NetWasmUIContribStylesCss)" Compile="$(_NetWasmUIContribStylesCode)" />
+    </ItemGroup>
+  </Target>
+  <Target Name="_NetWasmUIContribStylesSass" DependsOnTargets="_NetWasmUIContribStylesSassFiles;_NetWasmUIContribStylesSassCompile" />
+
+  <!-- Each .nwui.scss side file gets CompiledCss: obj/nwui-sass/<config>/<tfm>/<its path>/Card.nwui.css. -->
+  <Target Name="_NetWasmUIContribStylesSassFiles">
+    <ItemGroup>
+      <_NetWasmUIContribStylesSassFile Remove="@(_NetWasmUIContribStylesSassFile)" />
+      <_NetWasmUIContribStylesSassFile Include="@(NetWasmUIContribStylesSideFile)" Condition="'%(Extension)' == '.scss'" />
+      <_NetWasmUIContribStylesSassFile>
+        <CompiledCss>$(_NetWasmUIContribStylesSassDir)$([System.IO.Path]::ChangeExtension($([MSBuild]::MakeRelative($([MSBuild]::EnsureTrailingSlash('$(MSBuildProjectDirectory)')), '%(FullPath)').Replace('..', '__')), '.css'))</CompiledCss>
+      </_NetWasmUIContribStylesSassFile>
+      <NetWasmUIContribStylesSideFile Remove="@(_NetWasmUIContribStylesSassFile)" />
+      <NetWasmUIContribStylesSideFile Include="@(_NetWasmUIContribStylesSassFile)" />
+
+      <_NetWasmUIContribStylesSassLoadPath Remove="@(_NetWasmUIContribStylesSassLoadPath)" />
+      <_NetWasmUIContribStylesSassLoadPath Include="$(NetWasmUIContribStylesScssLoadPaths)" />
+      <_NetWasmUIContribStylesSassInput Remove="@(_NetWasmUIContribStylesSassInput)" />
+      <_NetWasmUIContribStylesSassInput Include="@(_NetWasmUIContribStylesSassFile)" />
+      <_NetWasmUIContribStylesSassInput Include="**\*.scss;**\*.sass;**\*.css" Exclude="bin\**;obj\**;$(BaseIntermediateOutputPath)**;$(BaseOutputPath)**" />
+      <_NetWasmUIContribStylesSassInput Include="%(_NetWasmUIContribStylesSassLoadPath.FullPath)\**\*.scss;%(_NetWasmUIContribStylesSassLoadPath.FullPath)\**\*.sass;%(_NetWasmUIContribStylesSassLoadPath.FullPath)\**\*.css"
+                                        Condition="'@(_NetWasmUIContribStylesSassLoadPath)' != ''" />
+    </ItemGroup>
+  </Target>
+
+  <!-- Every side file again when any input changed: a partial can be used by any of them, and one Sass process is cheap. -->
+  <Target Name="_NetWasmUIContribStylesSassCompile" Condition="'@(_NetWasmUIContribStylesSassFile)' != ''"
+          Inputs="@(_NetWasmUIContribStylesSassInput);$(MSBuildThisFileFullPath)"
+          Outputs="@(_NetWasmUIContribStylesSassFile->'%(CompiledCss)')">
+    <CompileSass SideFiles="@(_NetWasmUIContribStylesSassFile)" LoadPaths="@(_NetWasmUIContribStylesSassLoadPath)"
+                 ProjectDirectory="$(MSBuildProjectDirectory)" Executable="$(NetWasmUIContribStylesSassExecutable)"
+                 Arguments="$(NetWasmUIContribStylesSassArguments)" Version="$(NetWasmUIContribStylesSassVersion)"
+                 Archives="@(_NetWasmUIContribStylesSassArchive)" DownloadUrl="$(NetWasmUIContribStylesSassDownloadUrl)"
+                 CacheDirectory="$(NetWasmUIContribStylesSassCacheDirectory)" />
+    <ItemGroup>
+      <FileWrites Include="@(_NetWasmUIContribStylesSassFile->'%(CompiledCss)')" />
+    </ItemGroup>
+  </Target>
+
+  <!-- Without NwUi.Contrib.Styles (or with one too old for the hand-over), nothing would run this package. -->
+  <Target Name="_NetWasmUIContribStylesSassCheck" BeforeTargets="CoreCompile"
+          Condition="'$(NetWasmUIContribStylesSass)' != 'false' and '$(NetWasmUIContribStylesCompiledCss)' != 'true'">
+    <Error Code="NWCS206"
+           Text="NwUi.Contrib.Styles.Sass needs NwUi.Contrib.Styles 0.1.0 or later, with its build files: reference it too, or update it." />
+  </Target>
+</Project>

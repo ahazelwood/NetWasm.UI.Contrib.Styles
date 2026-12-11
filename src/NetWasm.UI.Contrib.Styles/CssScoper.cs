@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace NetWasm.UI.Contrib.Styles;
+namespace NetWasm.UI.Contrib;
 
 /// <summary>
 /// Scopes a component's CSS to its elements: every selector's last compound gets the component's scope attribute

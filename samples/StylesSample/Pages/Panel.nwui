@@ -1,2 +1,0 @@
-@* In a folder: PanelCss is generated in StylesSample.Pages, next to Panel. *@
-<section class="@PanelCss.Panel">Panel</section>

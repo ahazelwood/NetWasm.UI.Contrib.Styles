@@ -1,0 +1,10 @@
+@* Card.nwui.css is written for today's browsers; the project's browsers list makes Lightning CSS lower it. *@
+<article class="@CardCss.Card">
+    <h2 class="@CardCss.Title">@Title</h2>
+    <p class="@CardCss.Label">Native nesting, oklch() and color-mix(), written as they are.</p>
+    <p class="@CardCss.Note">Served lowered: flat rules, rgb() fallbacks, prefixes, minified.</p>
+</article>
+
+@code {
+    public string Title { get; set; } = "";
+}

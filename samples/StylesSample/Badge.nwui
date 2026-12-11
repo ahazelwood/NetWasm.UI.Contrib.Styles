@@ -1,6 +1,0 @@
-@* Styled by Badge.nwui.css. Its .label is not Card's .label. *@
-<span class="@BadgeCss.Badge"><span class="label @BadgeCss.Label">@Text</span></span>
-
-@code {
-    public string Text { get; set; } = "";
-}

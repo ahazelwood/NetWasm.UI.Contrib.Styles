@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 
-namespace NetWasm.UI.Contrib.Styles;
+namespace NetWasm.UI.Contrib;
 
 /// <summary>
 /// A subset of SCSS, compiled in managed code: <c>//</c> comments, variables, nesting (flattened as Sass does, with

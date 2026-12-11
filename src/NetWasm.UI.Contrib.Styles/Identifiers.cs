@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace NetWasm.UI.Contrib.Styles;
+namespace NetWasm.UI.Contrib;
 
 /// <summary>
 /// C# names for generated code. The namespace rules follow NetWasm.UI's template compiler, so a component's

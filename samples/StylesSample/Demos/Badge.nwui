@@ -1,0 +1,5 @@
+<span class="@BadgeCss.Badge"><span class="@BadgeCss.Label">@Text</span></span>
+
+@code {
+    public string Text { get; set; } = "";
+}

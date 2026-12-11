@@ -1,0 +1,10 @@
+<article class="@CardCss.Card">
+    <h3 class="@CardCss.Title">@Title</h3>
+    <p class="@CardCss.Label">@Text</p>
+    <Badge Text="Badge's .label is teal" />
+</article>
+
+@code {
+    public string Title { get; set; } = "";
+    public string Text { get; set; } = "";
+}

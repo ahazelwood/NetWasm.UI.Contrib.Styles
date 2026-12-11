@@ -1,0 +1,6 @@
+@* Alert.nwui.scss is SCSS: compiled by the package itself, then scoped like any side stylesheet. *@
+<div>
+    <Alert Kind="info" Title="Built-in SCSS" Text="Variables, mixins and nesting, compiled at build time." />
+    <Alert Kind="success" Title="No native tools" Text="No Node and no Sass install: the package does it in .NET." />
+    <Alert Kind="warning" Title="A subset" Text="Loops, conditions and maps need the Sass package." />
+</div>

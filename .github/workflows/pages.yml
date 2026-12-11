@@ -1,0 +1,33 @@
+name: Examples site
+
+# Deploys the examples (the three sample apps as one site, assembled and tested by the pages job in ci.yml) to GitHub
+# Pages from the current branch, after every CI check passes. Releases deploy it too (release.yml); run this to update
+# the site between releases. Needs Pages enabled with "GitHub Actions" as the source (Settings > Pages).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,11 @@
+.notice {
+    margin: 1rem 0 0;
+    padding: 1rem 1.1rem;
+    border-radius: 12px;
+    background: #1d1d31;
+    color: #e8e8f2;
+    transition: background .2s, color .2s;
+}
+
+/* :global() keeps [data-theme="light"] as it is: only .notice is renamed. */
+:global([data-theme="light"]) .notice { background: #f1f0fb; color: #1d1d31; }

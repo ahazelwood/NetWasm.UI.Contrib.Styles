@@ -1,0 +1,17 @@
+<div class="@AlertCss.Alert @KindClass" role="note">
+    <strong class="@AlertCss.AlertTitle">@Title</strong>
+    <p class="@AlertCss.AlertText">@Text</p>
+</div>
+
+@code {
+    public string Kind { get; set; } = "info";
+    public string Title { get; set; } = "";
+    public string Text { get; set; } = "";
+
+    private string KindClass => Kind switch
+    {
+        "success" => AlertCss.AlertSuccess,
+        "warning" => AlertCss.AlertWarning,
+        _ => AlertCss.AlertInfo,
+    };
+}

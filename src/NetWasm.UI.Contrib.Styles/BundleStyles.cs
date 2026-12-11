@@ -4,18 +4,21 @@ using System.Text;
 using Microsoft.Build.Framework;
 using Microsoft.Build.Utilities;
 
-namespace NetWasm.UI.Contrib.Styles;
+namespace NetWasm.UI.Contrib;
 
 /// <summary>
 /// Writes a project's component stylesheet (<c>&lt;Assembly&gt;.styles.css</c>) from its side stylesheets, and the C#
-/// constants with the scoped class names. Run by build/NetWasm.UI.Contrib.Styles.targets; see the README.
+/// constants with the scoped class names. Run by build/NwUi.Contrib.Styles.targets; see the README.
 /// </summary>
 public sealed class BundleStyles : Task
 {
     /// <summary>The project's <c>.nwui</c> files (a side stylesheet belongs to one; its <c>@namespace</c> is read).</summary>
     public ITaskItem[] Templates { get; set; } = System.Array.Empty<ITaskItem>();
 
-    /// <summary>Side stylesheets: <c>X.nwui.css</c> and <c>X.nwui.scss</c>.</summary>
+    /// <summary>
+    /// Side stylesheets: <c>X.nwui.css</c> and <c>X.nwui.scss</c>. With <c>CompiledCss</c> metadata (set by a package
+    /// such as NwUi.Contrib.Styles.Sass), that file is read as plain CSS in place of the side file.
+    /// </summary>
     public ITaskItem[] SideFiles { get; set; } = System.Array.Empty<ITaskItem>();
 
     /// <summary>Extra folders for SCSS <c>@use</c> and <c>@import</c>.</summary>
@@ -54,10 +57,27 @@ public sealed class BundleStyles : Task
         }
 
         var sides = new List<(string, string)>();
+        Dictionary<string, string>? compiled = null;
         foreach (var item in SideFiles)
         {
             var path = item.GetMetadata("FullPath");
-            sides.Add((path, File.ReadAllText(path)));
+            var compiledCss = item.GetMetadata("CompiledCss");
+            if (compiledCss.Length == 0)
+            {
+                sides.Add((path, File.ReadAllText(path)));
+                continue;
+            }
+
+            compiledCss = Path.GetFullPath(Path.Combine(ProjectDirectory, compiledCss));
+            if (!File.Exists(compiledCss))
+            {
+                Log.LogError(null, null, null, path, 0, 0, 0, 0, $"The CSS compiled from this file ('{compiledCss}') doesn't exist.");
+                continue;
+            }
+
+            compiled ??= new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase);
+            compiled[path] = compiledCss;
+            sides.Add((path, File.ReadAllText(compiledCss)));
         }
 
         var loadPaths = new List<string>();
@@ -73,7 +93,8 @@ public sealed class BundleStyles : Task
             ProjectDirectory,
             RootNamespace,
             loadPaths,
-            static path => File.Exists(path) ? File.ReadAllText(path) : null);
+            static path => File.Exists(path) ? File.ReadAllText(path) : null,
+            compiled);
 
         foreach (var d in result.Diagnostics)
         {

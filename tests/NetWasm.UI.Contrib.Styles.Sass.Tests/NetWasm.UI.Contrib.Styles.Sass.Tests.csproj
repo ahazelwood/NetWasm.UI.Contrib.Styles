@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.1" />
+    <!-- Code coverage with the XPlat Code Coverage collector (see AGENTS.md). -->
+    <PackageReference Include="coverlet.collector" Version="10.1.1" />
+    <!-- The tasks themselves; MSBuild provides it to the packages at build time. -->
+    <PackageReference Include="Microsoft.Build.Utilities.Core" Version="17.14.28" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <ProjectReference Include="..\..\src\NetWasm.UI.Contrib.Styles.Sass\NetWasm.UI.Contrib.Styles.Sass.csproj" />
+    <!-- BundleStyles, for the hand-over from Sass to the bundler. -->
+    <ProjectReference Include="..\..\src\NetWasm.UI.Contrib.Styles\NetWasm.UI.Contrib.Styles.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The archive table and pinned version, read by the tests. -->
+    <None Include="..\..\src\NetWasm.UI.Contrib.Styles.Sass\build\*" CopyToOutputDirectory="PreserveNewest" LinkBase="build" />
+  </ItemGroup>
+</Project>

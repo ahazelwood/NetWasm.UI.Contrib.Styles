@@ -1,0 +1,12 @@
+<Project>
+  <!-- NwUi.Contrib.Styles: scoped component styles from Card.nwui.css / Card.nwui.scss side stylesheets.
+
+         NetWasmUIContribStyles=false                 turns it off
+         NetWasmUIContribStylesScssLoadPaths          extra folders for SCSS @use and @import (';'-separated)
+  -->
+  <PropertyGroup>
+    <NetWasmUIContribStylesVersion>1</NetWasmUIContribStylesVersion>
+    <!-- The side files' CompiledCss metadata is supported (see the targets). -->
+    <NetWasmUIContribStylesCompiledCss>true</NetWasmUIContribStylesCompiledCss>
+  </PropertyGroup>
+</Project>

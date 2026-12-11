@@ -1,0 +1,33 @@
+<Project Sdk="NetWasm.Sdk">
+  <!-- The examples of NwUi.Contrib.Styles.Sass: component styles that need full Sass, compiled by Dart Sass. One page per
+       demo in Demos/, in the shell of ../Shared. The browser test (tests/e2e/sass-e2e.mjs) checks every page. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-netwasm</TargetFramework>
+    <OutputType>JsModule</OutputType>
+    <NetWasmJavaScriptHosts>page</NetWasmJavaScriptHosts>
+    <NetWasmTypeNames>false</NetWasmTypeNames>
+    <RootNamespace>SassSample</RootNamespace>
+    <AssemblyName>SassSample</AssemblyName>
+    <!-- styles/_tokens.scss, for @use "tokens". -->
+    <NetWasmUIContribStylesScssLoadPaths>styles</NetWasmUIContribStylesScssLoadPaths>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NwUi" Version="$(NwUiVersion)" />
+    <PackageReference Include="NwUi.Browser" Version="$(NwUiVersion)" />
+    <!-- Build the tasks; a PackageReference to NwUi.Contrib.Styles.Sass does this for an app. -->
+    <ProjectReference Include="..\..\src\NetWasm.UI.Contrib.Styles\NetWasm.UI.Contrib.Styles.csproj"
+                      ReferenceOutputAssembly="false" PrivateAssets="all"
+                      UndefineProperties="TargetFramework" SkipGetTargetFrameworkProperties="true" />
+    <ProjectReference Include="..\..\src\NetWasm.UI.Contrib.Styles.Sass\NetWasm.UI.Contrib.Styles.Sass.csproj"
+                      ReferenceOutputAssembly="false" PrivateAssets="all"
+                      UndefineProperties="TargetFramework" SkipGetTargetFrameworkProperties="true" />
+    <Content Include="index.html;app.mjs" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- A ProjectReference doesn't import the packages' build files, as a PackageReference would. -->
+  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NwUi.Contrib.Styles.props" />
+  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles.Sass\build\NwUi.Contrib.Styles.Sass.props" />
+  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NwUi.Contrib.Styles.targets" />
+  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles.Sass\build\NwUi.Contrib.Styles.Sass.targets" />
+  <Import Project="..\Shared\Shared.props" />
+</Project>

@@ -1,0 +1,15 @@
+<Project>
+  <!-- NwUi.Contrib.Styles.Targets: the bundled component stylesheet is run through Lightning CSS.
+
+         NetWasmUIContribStylesBrowsers               browserslist query (default: the browsers NwUi runs in)
+         NetWasmUIContribStylesMinify                 true / false (default: true in Release)
+         NetWasmUIContribStylesBrowserTargets=false   turns this package off (the stylesheet is copied as bundled)
+         NetWasmUIContribStylesLightningCss           a lightningcss binary to use instead of the pinned download
+         NetWasmUIContribStylesLightningCssRegistry   an npm registry mirror to download it from
+         NetWasmUIContribStylesLightningCssCache      where the download is cached
+
+       Set here, in .props, so the main package's targets (imported later) see that a post-bundle step exists. -->
+  <PropertyGroup>
+    <NetWasmUIContribStylesPostBundleTargets>$(NetWasmUIContribStylesPostBundleTargets);NetWasmUIContribStylesLightningCss</NetWasmUIContribStylesPostBundleTargets>
+  </PropertyGroup>
+</Project>

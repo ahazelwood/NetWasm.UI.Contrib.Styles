@@ -1,0 +1,10 @@
+@* Notice is in the Widgets folder, so NoticeCss is generated in StylesSample.Demos.Widgets, next to it. *@
+@using StylesSample.Demos.Widgets
+<div data-theme="@(light.Value ? "light" : "dark")">
+    <button type="button" class="btn btn-sm" @onclick="() => light.Value = !light.Value">Switch to @(light.Value ? "dark" : "light")</button>
+    <Notice Text="Its stylesheet reads the data-theme attribute on the page around it, through :global()." />
+</div>
+
+@code {
+    private readonly Signal<bool> light = new(false);
+}

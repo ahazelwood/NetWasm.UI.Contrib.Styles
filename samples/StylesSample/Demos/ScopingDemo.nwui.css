@@ -1,0 +1,2 @@
+.demo { display: grid; gap: 1rem; }
+.demo > p { margin: 0; }
