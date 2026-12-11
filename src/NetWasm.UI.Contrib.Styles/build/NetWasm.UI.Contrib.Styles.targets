@@ -31,6 +31,11 @@
        of this file corrects. -->
   <ItemGroup Condition="'@(NetWasmUIContribStylesSideFile)' != ''">
     <NwUiAsset Include="$(_NetWasmUIContribStylesCss)" AssetPath="$(AssemblyName).styles.css" />
+    <!-- For an NwUi whose dev servers know generated assets: an edit to a side file reruns only the bundle target and
+         the page swaps the stylesheet without a reload, unless the class constants changed (then a normal rebuild).
+         An NwUi without that ignores the item. -->
+    <NwUiAssetSource Include="@(NetWasmUIContribStylesSideFile)" BuildTarget="NetWasmUIContribStylesBundle"
+                     Asset="$(_NetWasmUIContribStylesCss)" Compile="$(_NetWasmUIContribStylesCode)" />
   </ItemGroup>
 
   <Target Name="_NetWasmUIContribStylesInputs">
