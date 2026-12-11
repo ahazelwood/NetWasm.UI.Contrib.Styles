@@ -34,6 +34,26 @@ affected.
 <PackageReference Include="NwUi.Contrib.Styles" Version="0.1.0" PrivateAssets="all" />
 ```
 
+**Examples: [the live examples site](https://ahazelwood.github.io/NetWasm.UI.Contrib.Styles/)**, one page per feature with its files
+(source in [`samples/`](https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles/tree/main/samples)), for this package, [full Sass](https://ahazelwood.github.io/NetWasm.UI.Contrib.Styles/sass/) and
+[browser targets](https://ahazelwood.github.io/NetWasm.UI.Contrib.Styles/targets/).
+
+**Documentation.** This README is the guide to the main package; the two opt-in packages and coding agents have their
+own pages:
+
+| Topic | Where |
+|---|---|
+| How it works: side stylesheets, the constants, what is renamed, nesting, CSP | [How it works](#how-it-works) |
+| The dev server and hot reload | [With NwUi's dev server](#with-nwuis-dev-server) |
+| What the built-in SCSS supports | [Built-in SCSS subset](#built-in-scss-subset) |
+| Full Sass (Dart Sass): `NwUi.Contrib.Styles.Sass` | [docs/sass.md](https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles/blob/main/docs/sass.md) |
+| Lowering for older browsers (Lightning CSS): `NwUi.Contrib.Styles.Targets` | [docs/browser-targets.md](https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles/blob/main/docs/browser-targets.md) |
+| MSBuild properties | [Settings](#settings) |
+| Errors and warnings, NWCS001 to NWCS011 | [Diagnostics](#diagnostics) |
+| What needs a change in NetWasm.UI | [What waits for NetWasm.UI](#what-waits-for-netwasmui) |
+| AI coding agents: a skill, `llms.txt`, lines for `AGENTS.md` | [docs/ai-assistants.md](https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles/blob/main/docs/ai-assistants.md) |
+| Contributing: the checks every change needs | [AGENTS.md](https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles/blob/main/AGENTS.md) |
+
 The package ID is `NwUi.Contrib.Styles`, like NetWasm.UI's own `NwUi` packages: the `NetWasm.` prefix on nuget.org
 belongs to the NetWasm toolchain. The repository, assemblies, namespace (`NetWasm.UI.Contrib`) and MSBuild property
 names keep the NetWasm.UI name.
