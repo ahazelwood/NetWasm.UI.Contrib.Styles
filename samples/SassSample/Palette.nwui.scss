@@ -1,0 +1,34 @@
+// What the built-in SCSS subset rejects: a map with @each, an @function with @if, a placeholder with @extend,
+// arithmetic and the sass: modules. "tokens" is styles/_tokens.scss, found through NetWasmUIContribStylesScssLoadPaths.
+@use "sass:color";
+@use "tokens";
+
+$colors: (primary: #0060a0, warning: #f0c000, danger: #b00020);
+
+// Dark text on a light background, white on a dark one.
+@function text-on($background) {
+  @if color.channel($background, "lightness", $space: hsl) > 40% {
+    @return #111;
+  } @else {
+    @return #fff;
+  }
+}
+
+%button {
+  border: 0;
+  border-radius: tokens.$radius * 2;
+  padding: tokens.rem(12px);
+}
+
+.palette {
+  display: flex;
+  gap: tokens.rem(8px);
+}
+
+@each $name, $color in $colors {
+  .btn-#{$name} {
+    @extend %button;
+    background: $color;
+    color: text-on($color);
+  }
+}

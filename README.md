@@ -80,7 +80,21 @@ error that names the feature (NWCS004), so nothing is silently different.
   `rgb(from …)`.
 
 Not supported: `@if`, `@each`, `@for`, `@while`, `@function`, `@extend` and placeholders, maps, arithmetic outside
-`calc()` (NWCS005), `sass:` modules and Sass-only functions such as `darken()`.
+`calc()` (NWCS005), `sass:` modules and Sass-only functions such as `darken()`. For these, use the Sass package (below).
+
+## Full Sass: NetWasm.UI.Contrib.Styles.Sass
+
+For everything Sass can do, reference the opt-in sister package instead. `.nwui.scss` files are then compiled by
+[Dart Sass](https://sass-lang.com/dart-sass), then scoped exactly as above:
+
+```xml
+<PackageReference Include="NetWasm.UI.Contrib.Styles.Sass" Version="0.1.0" PrivateAssets="all" />
+```
+
+It brings this package with it. Dart Sass's standalone build for the machine (about 4.5 MB, no Node) is downloaded at
+the first build, checked against a pinned SHA-256, and kept in the NuGet packages folder; an installed Sass can be used
+instead. Sass errors and warnings are NWCS201 to NWCS206, at the file, line and column Sass gives. Design, settings and
+diagnostics: [docs/sass.md](docs/sass.md). Without it, this package has no native tools and downloads nothing.
 
 ## Settings
 
@@ -148,16 +162,22 @@ These need NetWasm.UI itself, proposed there as a small, generic hook
 - `src/NetWasm.UI.Contrib.Styles.Targets`, `tests/NetWasm.UI.Contrib.Styles.Targets.Tests`,
   `samples/StylesTargetsSample` and `tests/e2e/targets-e2e.mjs`: the browser targets package, its tests, sample and
   browser test (see [docs/browser-targets.md](docs/browser-targets.md)).
+- `src/NetWasm.UI.Contrib.Styles.Sass`, `tests/NetWasm.UI.Contrib.Styles.Sass.Tests`, `samples/SassSample` and
+  `tests/e2e/sass-e2e.mjs`: the Sass package, its tests (some download and run Dart Sass), and an app whose styles need
+  full Sass.
 
 ```powershell
 dotnet test tests/NetWasm.UI.Contrib.Styles.Tests
 dotnet publish samples/StylesSample -c Release
 node tests/e2e/styles-e2e.mjs <path to playwright package> samples/StylesSample/bin/Release/net10.0-netwasm/publish
+dotnet test tests/NetWasm.UI.Contrib.Styles.Sass.Tests
+dotnet publish samples/SassSample -c Release
+node tests/e2e/sass-e2e.mjs <path to playwright package> samples/SassSample/bin/Release/net10.0-netwasm/publish
 ```
 
 ## Releasing
 
-`.github/workflows/release.yml` publishes to NuGet when a `v*` tag is pushed, after every CI check passes on the
+`.github/workflows/release.yml` publishes both packages to NuGet when a `v*` tag is pushed, after every CI check passes on the
 tag, and creates a GitHub release with the package attached. NuGet uses Trusted Publishing, so no API key is
 stored: it needs a Trusted Publishing policy on nuget.org (owner `ahazelwood`, repository
 `NetWasm.UI.Contrib.Styles`, workflow `release.yml`) and the repository variable `NUGET_USER` (your nuget.org

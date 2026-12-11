@@ -61,6 +61,11 @@ internal static class StyleBundler
     /// <param name="rootNamespace">The project's root namespace, as NetWasm.UI's template compiler uses it.</param>
     /// <param name="loadPaths">Extra folders for SCSS <c>@use</c> and <c>@import</c>.</param>
     /// <param name="readFile">Reads a partial, or returns null when it doesn't exist.</param>
+    /// <param name="compiled">
+    /// Side files compiled by another tool (a side file's <c>CompiledCss</c> metadata): side file path to the compiled
+    /// CSS's path. For these, the text in <paramref name="sideFiles"/> is the compiled CSS, read as plain CSS, and its
+    /// diagnostics are at the compiled file.
+    /// </param>
     public static Result Bundle(
         IEnumerable<(string Path, string Text)> templates,
         IEnumerable<(string Path, string Text)> sideFiles,
@@ -68,7 +73,8 @@ internal static class StyleBundler
         string? projectDir,
         string? rootNamespace,
         IReadOnlyList<string> loadPaths,
-        System.Func<string, string?> readFile)
+        System.Func<string, string?> readFile,
+        IReadOnlyDictionary<string, string>? compiled = null)
     {
         var diagnostics = new List<StyleDiagnostic>();
         var css = new StringBuilder();
@@ -118,8 +124,15 @@ internal static class StyleBundler
             sides.Sort((a, b) => string.CompareOrdinal(a.Path, b.Path));
             foreach (var (sidePath, sideText) in sides)
             {
+                var label = StyleScope.RelativePath(sidePath, projectDir);
+                if (compiled != null && compiled.TryGetValue(sidePath, out var compiledPath))
+                {
+                    Compile(sideText, new StyleSource(compiledPath, sideText, 0), false, suffix, classes, label, css, loadPaths, readFile, diagnostics, label);
+                    continue;
+                }
+
                 var isScss = sidePath.EndsWith(".scss", System.StringComparison.OrdinalIgnoreCase);
-                Compile(sideText, new StyleSource(sidePath, sideText, 0), isScss, suffix, classes, StyleScope.RelativePath(sidePath, projectDir), css, loadPaths, readFile, diagnostics);
+                Compile(sideText, new StyleSource(sidePath, sideText, 0), isScss, suffix, classes, label, css, loadPaths, readFile, diagnostics);
             }
 
             if (classes.Count > 0)
@@ -144,7 +157,8 @@ internal static class StyleBundler
         StringBuilder output,
         IReadOnlyList<string> loadPaths,
         System.Func<string, string?> readFile,
-        List<StyleDiagnostic> diagnostics)
+        List<StyleDiagnostic> diagnostics,
+        string? compiledFrom = null)
     {
         try
         {
@@ -166,7 +180,8 @@ internal static class StyleBundler
         catch (StyleException ex)
         {
             var (line, column) = ex.Origin.Position(ex.Offset);
-            diagnostics.Add(new StyleDiagnostic(ex.Code, ex.Message, ex.Origin.Path, line, column, isWarning: false));
+            var message = compiledFrom == null ? ex.Message : $"{ex.Message} (in the CSS compiled from {compiledFrom})";
+            diagnostics.Add(new StyleDiagnostic(ex.Code, message, ex.Origin.Path, line, column, isWarning: false));
         }
     }
 

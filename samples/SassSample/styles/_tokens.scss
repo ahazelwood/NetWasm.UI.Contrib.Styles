@@ -1,0 +1,8 @@
+// Shared by the components: @use "tokens".
+@use "sass:math";
+
+$radius: 4px;
+
+@function rem($px) {
+  @return math.div($px, 16px) * 1rem;
+}
