@@ -177,14 +177,16 @@ These need NetWasm.UI itself, proposed there as a small, generic hook
   Sass and Targets packages change the whole app's build). Each page shows a live demo from the app's `Demos` folder
   next to its real files, in the shell of `samples/Shared`, laid out like NetWasm.UI's own site.
 - `tests/e2e`: Playwright scripts that check every example page in Chromium, Firefox and WebKit: the computed styles,
-  the files shown, the page titles, and the layout at 375px.
+  the files shown, the page titles, and the layout at 375px. `pages-e2e.mjs` checks the three apps as one site, the
+  way GitHub Pages serves it.
 - `src/NetWasm.UI.Contrib.Styles.Targets`, `tests/NetWasm.UI.Contrib.Styles.Targets.Tests`,
   `samples/StylesTargetsSample` and `tests/e2e/targets-e2e.mjs`: the browser targets package, its tests, examples and
   browser test (see [docs/browser-targets.md](docs/browser-targets.md)).
 - `src/NetWasm.UI.Contrib.Styles.Sass`, `tests/NetWasm.UI.Contrib.Styles.Sass.Tests`, `samples/SassSample` and
   `tests/e2e/sass-e2e.mjs`: the Sass package, its tests (some download and run Dart Sass), and examples whose styles
   need full Sass.
-- `tools/coverage.mjs`: the coverage check.
+- `tools/coverage.mjs`: the coverage check. `tools/pages.mjs` puts the three published apps together as one site for
+  GitHub Pages (the main app at the root, `sass/`, `targets/`).
 - `skills/nwui-contrib-styles` and `llms.txt`: the docs for AI coding agents (the examples site also publishes
   `llms-full.txt`). `AGENTS.md` is for agents working on this repository.
 
@@ -211,6 +213,11 @@ stored: it needs a Trusted Publishing policy on nuget.org (owner `ahazelwood`, r
 1. `VersionPrefix` in `Directory.Build.props` is the version being released (`0.2.0` for `v0.2.0` or
    `v0.2.0-preview.1`); the workflow refuses to publish otherwise.
 2. Tag the commit on `main` and push the tag: `git tag v0.1.0 && git push origin v0.1.0`.
+
+The release also deploys the [examples site](https://ahazelwood.github.io/NetWasm.UI.Contrib.Styles/) (with
+`llms.txt` and `llms-full.txt`) to GitHub Pages, from the site the CI `pages` job assembled and tested. Run the
+"Examples site" workflow (`pages.yml`) to update it between releases. Both need Pages enabled with "GitHub Actions"
+as the source (Settings > Pages).
 
 ## License
 

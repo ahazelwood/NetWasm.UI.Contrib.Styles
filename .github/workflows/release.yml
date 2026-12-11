@@ -87,3 +87,20 @@ jobs:
           case "$VERSION" in *-*) PRERELEASE="--prerelease";; esac
           gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP"/feed/*.nupkg \
             --title "NwUi.Contrib.Styles $VERSION" --generate-notes $PRERELEASE
+
+  examples:
+    # The examples site (assembled and tested by the ci job from this tag) on GitHub Pages. Needs Pages enabled with
+    # "GitHub Actions" as the source (Settings > Pages). Runs after the release, so a Pages problem can't hold up the
+    # packages.
+    needs: [ci, release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

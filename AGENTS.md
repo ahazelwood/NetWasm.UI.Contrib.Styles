@@ -55,7 +55,8 @@ A pull request is ready only when all of these hold:
   rules), `llms.txt`, and the `AGENTS.md` lines in `docs/ai-assistants.md`. Their code must match what the package
   really accepts: build it in a sample first.
 - **The samples and the browser tests** (`samples/`, `tests/e2e`). Each page or demo has checks in its E2E script,
-  in three engines. Keep each demo file small and idiomatic: readers copy it.
+  in three engines. Keep each demo file small and idiomatic: readers copy it. A new page is also a route in the CI
+  `pages` job (`tools/pages.mjs`); `tests/e2e/pages-e2e.mjs` fails if one is missing.
 
 ## Running the checks
 

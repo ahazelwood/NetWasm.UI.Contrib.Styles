@@ -503,3 +503,69 @@ jobs:
 
       - name: Browser test (${{ matrix.browser }}, ${{ runner.os }})
         run: node tests/e2e/sass-e2e.mjs "$PWD/tests/e2e/node_modules/playwright" sass-sample ${{ matrix.browser }}
+
+  pages:
+    # The examples site as GitHub Pages serves it: the main app at the root, the Sass app in sass/ and the Targets app
+    # in targets/, each built and browser-tested by the jobs above. Every page is opened by its own URL under the
+    # repository's base path. pages.yml and release.yml deploy this artifact, so the site is exactly what was tested.
+    needs: [build, sass, targets-sample]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: sample
+          path: site
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: sass-sample
+          path: site/sass
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: targets-sample
+          path: site/targets
+
+      # The routes are each app's pages (Site.cs); a missing one fails the browser test below, which opens every page
+      # in the sidebars by its own URL.
+      - name: Prepare the site for Pages
+        run: |
+          echo "PAGES_BASE=/${GITHUB_REPOSITORY#*/}/" >> "$GITHUB_ENV"
+          node tools/pages.mjs site "/${GITHUB_REPOSITORY#*/}/" \
+            .=scoping,scss,conditional,global,output \
+            sass=palette,meter \
+            targets=lowered
+          test -s site/llms.txt && test -s site/llms-full.txt
+
+      - name: Install Playwright
+        working-directory: tests/e2e
+        run: npm install
+
+      - id: browser-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-chromium-${{ hashFiles('tests/e2e/package.json') }}
+
+      - name: Download chromium
+        if: steps.browser-cache.outputs.cache-hit != 'true'
+        working-directory: tests/e2e
+        run: npx playwright install chromium
+
+      - name: System libraries for chromium
+        working-directory: tests/e2e
+        run: npx playwright install-deps chromium
+
+      - name: Every page by its own URL, as Pages serves it
+        run: node tests/e2e/pages-e2e.mjs "$PWD/tests/e2e/node_modules/playwright" site "$PAGES_BASE" chromium
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
