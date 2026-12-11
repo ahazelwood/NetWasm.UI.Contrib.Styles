@@ -48,6 +48,24 @@ jobs:
           grep -q 'href="/_content/StylesSample/StylesSample.styles.css"' samples/StylesSample/bin/Release/net10.0-netwasm/publish/index.html \
             || { echo "::error::The stylesheet isn't linked at its short path"; exit 1; }
 
+      - name: Dev-server asset sources (side files and SCSS partials)
+        working-directory: samples/SassSample
+        run: |
+          # NwUi's dev servers rebuild only the stylesheet when a listed file changes; a partial missing here would
+          # go unnoticed, since they don't watch other .scss files. Evaluation only: Dart Sass doesn't run.
+          dotnet msbuild SassSample.csproj -restore -p:Configuration=Release \
+            -t:_NetWasmUIContribStylesLoadPathSources -t:_NetWasmUIContribStylesSassLoadPathSources \
+            -getItem:NwUiAssetSource > "$RUNNER_TEMP/sources.json"
+          python3 - "$RUNNER_TEMP/sources.json" <<'PY'
+          import json, sys
+          items = json.load(open(sys.argv[1]))["Items"]["NwUiAssetSource"]
+          listed = {i["FullPath"].replace("\\", "/") for i in items if i["BuildTarget"] == "NetWasmUIContribStylesBundle"}
+          for f in ("/Meter.nwui.scss", "/Palette.nwui.scss", "/styles/_tokens.scss"):
+              if not any(p.endswith(f) for p in listed):
+                  sys.exit(f"::error::{f[1:]} isn't a dev-server asset source")
+          print("\n".join(sorted(listed)))
+          PY
+
       - uses: actions/upload-artifact@v7
         with:
           name: sample

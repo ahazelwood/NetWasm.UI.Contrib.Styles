@@ -46,7 +46,21 @@
          An NwUi without that ignores the item. -->
     <NwUiAssetSource Include="@(NetWasmUIContribStylesSideFile)" BuildTarget="NetWasmUIContribStylesBundle"
                      Asset="$(_NetWasmUIContribStylesCss)" Compile="$(_NetWasmUIContribStylesCode)" />
+    <!-- SCSS partials (_vars.scss), which the bundle also takes as inputs: an edit to one swaps the stylesheet too.
+         The dev servers don't watch .scss files they aren't told about. -->
+    <NwUiAssetSource Include="**\*.scss" Exclude="**\*.nwui.scss;bin\**;obj\**;$(BaseIntermediateOutputPath)**;$(BaseOutputPath)**"
+                     BuildTarget="NetWasmUIContribStylesBundle" Asset="$(_NetWasmUIContribStylesCss)" Compile="$(_NetWasmUIContribStylesCode)" />
   </ItemGroup>
+  <!-- And the partials in NetWasmUIContribStylesScssLoadPaths, listed when NwUi asks for the asset sources. -->
+  <Target Name="_NetWasmUIContribStylesLoadPathSources" BeforeTargets="GetNwUiAssetSources"
+          Condition="'@(NetWasmUIContribStylesSideFile)' != '' and '$(NetWasmUIContribStylesScssLoadPaths)' != ''">
+    <ItemGroup>
+      <_NetWasmUIContribStylesSourceDir Remove="@(_NetWasmUIContribStylesSourceDir)" />
+      <_NetWasmUIContribStylesSourceDir Include="$(NetWasmUIContribStylesScssLoadPaths)" />
+      <NwUiAssetSource Include="%(_NetWasmUIContribStylesSourceDir.FullPath)\**\*.scss" BuildTarget="NetWasmUIContribStylesBundle"
+                       Asset="$(_NetWasmUIContribStylesCss)" Compile="$(_NetWasmUIContribStylesCode)" />
+    </ItemGroup>
+  </Target>
 
   <!-- Extension point, for a package that compiles side files itself (NwUi.Contrib.Styles.Sass):
        targets in NetWasmUIContribStylesCompileDependsOn run first, and may give a side file CompiledCss metadata, the

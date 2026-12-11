@@ -40,6 +40,21 @@
   <UsingTask TaskName="NetWasm.UI.Contrib.CompileSass" AssemblyFile="$(_NetWasmUIContribStylesSassTaskInRepo)" TaskFactory="TaskHostFactory"
              Condition="!Exists('$(_NetWasmUIContribStylesSassTask)')" />
 
+  <!-- Indented-syntax partials (_vars.sass) for NwUi's dev servers, as the main package lists .scss partials: an edit
+       to one reruns the bundle, which compiles Sass first. Plain .css stays a normal site file for the dev servers. -->
+  <ItemGroup Condition="'$(NetWasmUIContribStylesSass)' != 'false' and '@(NetWasmUIContribStylesSideFile)' != ''">
+    <NwUiAssetSource Include="**\*.sass" Exclude="bin\**;obj\**;$(BaseIntermediateOutputPath)**;$(BaseOutputPath)**"
+                     BuildTarget="NetWasmUIContribStylesBundle" Asset="$(_NetWasmUIContribStylesCss)" Compile="$(_NetWasmUIContribStylesCode)" />
+  </ItemGroup>
+  <Target Name="_NetWasmUIContribStylesSassLoadPathSources" BeforeTargets="GetNwUiAssetSources"
+          Condition="'$(NetWasmUIContribStylesSass)' != 'false' and '@(NetWasmUIContribStylesSideFile)' != '' and '$(NetWasmUIContribStylesScssLoadPaths)' != ''">
+    <ItemGroup>
+      <_NetWasmUIContribStylesSassSourceDir Remove="@(_NetWasmUIContribStylesSassSourceDir)" />
+      <_NetWasmUIContribStylesSassSourceDir Include="$(NetWasmUIContribStylesScssLoadPaths)" />
+      <NwUiAssetSource Include="%(_NetWasmUIContribStylesSassSourceDir.FullPath)\**\*.sass" BuildTarget="NetWasmUIContribStylesBundle"
+                       Asset="$(_NetWasmUIContribStylesCss)" Compile="$(_NetWasmUIContribStylesCode)" />
+    </ItemGroup>
+  </Target>
   <Target Name="_NetWasmUIContribStylesSass" DependsOnTargets="_NetWasmUIContribStylesSassFiles;_NetWasmUIContribStylesSassCompile" />
 
   <!-- Each .nwui.scss side file gets CompiledCss: obj/nwui-sass/<config>/<tfm>/<its path>/Card.nwui.css. -->

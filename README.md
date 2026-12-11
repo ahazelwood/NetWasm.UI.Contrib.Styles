@@ -70,6 +70,14 @@ Built and tested against `NwUi` 0.20.0, the oldest supported version. CI also bu
 - **Managed code only:** an MSBuild task (`netstandard2.0`, runs in `dotnet build` and Visual Studio). No Node, Sass or
   other native tools.
 
+### With NwUi's dev server
+
+The package lists its side files and SCSS partials (`_tokens.scss`, also in `NetWasmUIContribStylesScssLoadPaths`;
+`.sass` partials with the Sass package) as `NwUiAssetSource` items. With an NwUi whose dev servers read them
+(`nwui-dev`, `UseNetWasmUIDevServer`), an edit to one of them rebuilds only the stylesheet and swaps it in the open
+page, without a reload. An edit that adds or removes a class changes the generated constants, so the app is rebuilt
+and reloaded as usual. An NwUi without that ignores the items.
+
 ## Built-in SCSS subset
 
 `.nwui.scss` files are compiled before the classes are renamed. What it supports follows Sass; what it doesn't is an
