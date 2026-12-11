@@ -105,6 +105,25 @@ Not supported: `@if`, `@each`, `@for`, `@while`, `@function`, `@extend` and plac
 | NWCS010 | `:deep()`, which needs the scope attribute (below) |
 | NWCS011 | Two classes that would get the same constant name |
 
+## Browser targets (opt-in)
+
+The stylesheet is written as you write it: native nesting stays nested, `oklch()` stays `oklch()`. To lower modern
+syntax for the browsers your app supports, add vendor prefixes and minify in Release, reference the companion package
+[NetWasm.UI.Contrib.Styles.Targets](src/NetWasm.UI.Contrib.Styles.Targets/README.md) instead. It runs the bundled
+stylesheet through [Lightning CSS](https://lightningcss.dev), downloaded on first use (no Node) and checked against a
+pinned SHA-256:
+
+```xml
+<PackageReference Include="NetWasm.UI.Contrib.Styles.Targets" Version="0.1.0" PrivateAssets="all" />
+<PropertyGroup>
+  <NetWasmUIContribStylesBrowsers>chrome >= 100, firefox >= 100, safari >= 15</NetWasmUIContribStylesBrowsers>
+</PropertyGroup>
+```
+
+This package stays managed-only; without the companion, nothing changes. The design (binary, pinning, the
+post-bundle step it hooks into, errors NWCS101 to NWCS106, incremental builds) is in
+[docs/browser-targets.md](docs/browser-targets.md).
+
 ## What waits for NetWasm.UI
 
 These need NetWasm.UI itself, proposed there as a small, generic hook
@@ -126,6 +145,9 @@ These need NetWasm.UI itself, proposed there as a small, generic hook
 - `tests/NetWasm.UI.Contrib.Styles.Tests`: unit tests.
 - `samples/StylesSample`: an app with three styled components, used by the browser test.
 - `tests/e2e`: a Playwright script that checks the computed styles in Chromium, Firefox and WebKit.
+- `src/NetWasm.UI.Contrib.Styles.Targets`, `tests/NetWasm.UI.Contrib.Styles.Targets.Tests`,
+  `samples/StylesTargetsSample` and `tests/e2e/targets-e2e.mjs`: the browser targets package, its tests, sample and
+  browser test (see [docs/browser-targets.md](docs/browser-targets.md)).
 
 ```powershell
 dotnet test tests/NetWasm.UI.Contrib.Styles.Tests

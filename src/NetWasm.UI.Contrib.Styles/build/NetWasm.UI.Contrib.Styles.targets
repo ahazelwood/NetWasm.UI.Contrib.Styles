@@ -17,6 +17,16 @@
     <_NetWasmUIContribStylesCode>$(_NetWasmUIContribStylesDir)$(AssemblyName).styles.g.cs</_NetWasmUIContribStylesCode>
   </PropertyGroup>
 
+  <!-- Post-bundle steps, for a package that rewrites the bundled stylesheet (NetWasm.UI.Contrib.Styles.Targets). Such
+       a package adds its target to NetWasmUIContribStylesPostBundleTargets in its .props; BundleStyles then writes
+       NetWasmUIContribStylesBundleFile, and the step writes NetWasmUIContribStylesFile, the served stylesheet, from
+       it. With none, the two are the same file and nothing else runs. -->
+  <PropertyGroup>
+    <NetWasmUIContribStylesFile>$(_NetWasmUIContribStylesCss)</NetWasmUIContribStylesFile>
+    <NetWasmUIContribStylesBundleFile>$(_NetWasmUIContribStylesCss)</NetWasmUIContribStylesBundleFile>
+    <NetWasmUIContribStylesBundleFile Condition="'$(NetWasmUIContribStylesPostBundleTargets)' != ''">$(_NetWasmUIContribStylesDir)bundle\$(AssemblyName).styles.css</NetWasmUIContribStylesBundleFile>
+  </PropertyGroup>
+
   <UsingTask TaskName="NetWasm.UI.Contrib.BundleStyles" AssemblyFile="$(_NetWasmUIContribStylesTask)"
              Condition="Exists('$(_NetWasmUIContribStylesTask)')" />
   <!-- Out of process, so rebuilding the task in this repository doesn't find it locked by a build node. -->
@@ -55,20 +65,20 @@
   <Target Name="_NetWasmUIContribStylesBuild" DependsOnTargets="_NetWasmUIContribStylesInputs"
           Condition="'@(NetWasmUIContribStylesSideFile)' != '' and '$(DesignTimeBuild)' != 'true'"
           Inputs="@(_NetWasmUIContribStylesInput);$(MSBuildThisFileFullPath)"
-          Outputs="$(_NetWasmUIContribStylesCss);$(_NetWasmUIContribStylesCode)">
+          Outputs="$(NetWasmUIContribStylesBundleFile);$(_NetWasmUIContribStylesCode)">
     <BundleStyles Templates="@(_NetWasmUIContribStylesTemplate)" SideFiles="@(NetWasmUIContribStylesSideFile)"
                   LoadPaths="@(_NetWasmUIContribStylesLoadPath)" ProjectDirectory="$(MSBuildProjectDirectory)"
                   AssemblyName="$(AssemblyName)" RootNamespace="$(RootNamespace)"
-                  OutputFile="$(_NetWasmUIContribStylesCss)" CodeFile="$(_NetWasmUIContribStylesCode)" />
+                  OutputFile="$(NetWasmUIContribStylesBundleFile)" CodeFile="$(_NetWasmUIContribStylesCode)" />
   </Target>
 
   <!-- Before compiling (the constants), and before NwUi collects the project's assets (the stylesheet). A design-time
        build doesn't run the task but still sees the constants from the last build. -->
-  <Target Name="NetWasmUIContribStylesBundle" DependsOnTargets="_NetWasmUIContribStylesBuild"
+  <Target Name="NetWasmUIContribStylesBundle" DependsOnTargets="_NetWasmUIContribStylesBuild;$(NetWasmUIContribStylesPostBundleTargets)"
           BeforeTargets="CoreCompile;GetNwUiAssets" Condition="'@(NetWasmUIContribStylesSideFile)' != ''">
     <ItemGroup>
       <Compile Include="$(_NetWasmUIContribStylesCode)" Condition="Exists('$(_NetWasmUIContribStylesCode)')" />
-      <FileWrites Include="$(_NetWasmUIContribStylesCss);$(_NetWasmUIContribStylesCode)" />
+      <FileWrites Include="$(_NetWasmUIContribStylesCss);$(NetWasmUIContribStylesBundleFile);$(_NetWasmUIContribStylesCode)" />
     </ItemGroup>
   </Target>
 
