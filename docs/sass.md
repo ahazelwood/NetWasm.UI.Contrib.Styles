@@ -65,13 +65,13 @@ existing tests run unchanged.
 
 The Sass package's targets add `_NetWasmUIContribStylesSass` to `NetWasmUIContribStylesCompileDependsOn`. It gives every
 `.nwui.scss` side file `CompiledCss="obj/nwui-sass/<config>/<tfm>/<path>/Card.nwui.css"`, makes sure Dart Sass is there,
-and compiles them all in one Sass process (`sass --style=expanded --no-source-map --no-charset a.scss:a.css …`; one
+and compiles them all in one Sass process (`sass --style=expanded --no-source-map --no-charset --no-error-css a.scss:a.css …`; one
 process because the Dart runtime takes a moment to start). `.nwui.css` files are left alone.
 
 ### Errors
 
 Sass reports an error as `Error: <message>`, a snippet, and a stack trace whose first frame is
-`path line:column  member`, and warnings the same way (`WARNING:` for `@warn`, `Deprecation Warning [id]:`). The task
+`path line:column  member`, and warnings the same way (`WARNING:` for `@warn`, `DEPRECATION WARNING [id]:`). The task
 runs Sass with `--no-color --no-unicode`, reads that output, and logs:
 
 | Code | |

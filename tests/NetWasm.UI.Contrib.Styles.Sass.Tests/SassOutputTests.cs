@@ -86,7 +86,7 @@ public class SassOutputTests
     public void A_deprecation_is_a_warning_without_its_link()
     {
         const string stderr = """
-            Deprecation Warning [global-builtin]: Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.
+            DEPRECATION WARNING [global-builtin]: Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.
             Use color.adjust instead.
 
             More info and automated migrator: https://sass-lang.com/d/import

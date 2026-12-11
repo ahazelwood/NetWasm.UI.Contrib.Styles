@@ -38,14 +38,14 @@ internal enum SassMessageKind
 
 /// <summary>
 /// Reads what the Sass command line writes to stderr (run with <c>--no-color --no-unicode</c>): each message starts
-/// with <c>Error: </c>, <c>WARNING: </c> or <c>Deprecation Warning [id]: </c>, then come more lines of the message,
+/// with <c>Error: </c>, <c>WARNING: </c> or <c>DEPRECATION WARNING [id]: </c> (<c>Deprecation Warning</c> before 1.9x), then come more lines of the message,
 /// a source snippet, and a stack trace whose first frame (<c>  path line:column  member</c>) is where it happened.
 /// <c>@debug</c> is one line: <c>path:line DEBUG: message</c>.
 /// </summary>
 internal static class SassOutput
 {
     private static readonly Regex Start = new(
-        @"^(?:(?<error>Error)|(?<warning>WARNING|Deprecation Warning(?: \[[^\]]*\])?)|(?<debug>.+?):(?<debugLine>\d+) DEBUG)(?::(?<text> .*)?)?$",
+        @"^(?:(?<error>Error)|(?<warning>WARNING|(?i:Deprecation Warning)(?: \[[^\]]*\])?)|(?<debug>.+?):(?<debugLine>\d+) DEBUG)(?::(?<text> .*)?)?$",
         RegexOptions.CultureInvariant);
 
     // A frame: "  a.scss 2:10  root stylesheet" (a path, then line:column, then two spaces and the member, or the end).
@@ -88,7 +88,7 @@ internal static class SassOutput
 
             var kind = start.Groups["error"].Success ? SassMessageKind.Error : SassMessageKind.Warning;
             var text = new StringBuilder(start.Groups["text"].Value.Trim());
-            if (start.Groups["warning"].Value.StartsWith("Deprecation", System.StringComparison.Ordinal))
+            if (start.Groups["warning"].Value.StartsWith("Deprecation", System.StringComparison.OrdinalIgnoreCase))
             {
                 text.Insert(0, "Deprecation: ");
             }

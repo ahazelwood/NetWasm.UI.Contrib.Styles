@@ -165,10 +165,10 @@ public sealed class CompileSass : Task
         return !Log.HasLoggedErrors;
     }
 
-    /// <summary>The fixed options: expanded output (the bundler writes its own), no source map, no <c>@charset</c>.</summary>
+    /// <summary>The fixed options: expanded output (the bundler writes its own), no source map, no <c>@charset</c>, and no stylesheet of the error for a file that fails.</summary>
     internal static List<string> Options(IEnumerable<ITaskItem> loadPaths)
     {
-        var options = new List<string> { "--no-source-map", "--no-charset", "--no-color", "--no-unicode", "--style=expanded" };
+        var options = new List<string> { "--no-source-map", "--no-charset", "--no-error-css", "--no-color", "--no-unicode", "--style=expanded" };
         foreach (var path in loadPaths)
         {
             options.Add("--load-path=" + path.GetMetadata("FullPath"));

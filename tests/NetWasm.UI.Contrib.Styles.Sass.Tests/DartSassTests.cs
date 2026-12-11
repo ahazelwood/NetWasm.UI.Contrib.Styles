@@ -112,7 +112,7 @@ public class DartSassTests
         var side = p.Write("Card.nwui.scss", "@use \"theme\";\n.card { margin: 0; }\n");
 
         var (ok, engine) = Compile(p, new[] { p.Side("Card.nwui.scss") });
-        Assert.False(ok);
+        Assert.False(ok, string.Join("\n", engine.Errors));
         var error = Assert.Single(engine.Diagnostics, d => d.Code == "NWCS101");
         Assert.Equal(Path.Combine(p.Dir, "_theme.scss"), error.File);
         Assert.Equal((2, 13), (error.Line, error.Column));
@@ -190,7 +190,7 @@ public class DartSassTests
         Assert.True(bundle.Execute(), string.Join("\n", engine.Errors));
         var css = File.ReadAllText(bundle.OutputFile);
         var code = File.ReadAllText(bundle.CodeFile);
-        Assert.Matches(@"\.pad-sm-[0-9a-z]{8} \{", css);
+        Assert.Matches(@"\.pad-sm-[0-9a-z]{8}\{", css);
         Assert.Contains("/* Palette.nwui.scss */", css);
         Assert.Contains("public const string PadLg = \"pad-lg-", code);
     }
