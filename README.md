@@ -122,6 +122,18 @@ dotnet publish samples/StylesSample -c Release
 node tests/e2e/styles-e2e.mjs <path to playwright package> samples/StylesSample/bin/Release/net10.0-netwasm/publish
 ```
 
+## Releasing
+
+`.github/workflows/release.yml` publishes to NuGet when a `v*` tag is pushed, after every CI check passes on the
+tag, and creates a GitHub release with the package attached. NuGet uses Trusted Publishing, so no API key is
+stored: it needs a Trusted Publishing policy on nuget.org (owner `ahazelwood`, repository
+`NetWasm.UI.Contrib.Styles`, workflow `release.yml`) and the repository variable `NUGET_USER` (your nuget.org
+profile name).
+
+1. `VersionPrefix` in `Directory.Build.props` is the version being released (`0.2.0` for `v0.2.0` or
+   `v0.2.0-preview.1`); the workflow refuses to publish otherwise.
+2. Tag the commit on `main` and push the tag: `git tag v0.1.0 && git push origin v0.1.0`.
+
 ## License
 
 MIT
