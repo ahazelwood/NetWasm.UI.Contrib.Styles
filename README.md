@@ -34,8 +34,15 @@ affected.
 <PackageReference Include="NetWasm.UI.Contrib.Styles" Version="0.1.0" PrivateAssets="all" />
 ```
 
-It is a build-time package: nothing is added to the app's Wasm. A component library references it the same way; the
-library's consumers don't need it, they get the library's compiled stylesheet.
+It is a build-time package: it adds no runtime code. A component library references it the same way; the library's
+consumers don't need it, they get the library's compiled stylesheet.
+
+Each `class="@CardCss.Title"` is a dynamic attribute in the template, which has a small Wasm cost. On the sample, the
+first one added about 200 bytes (Brotli) and each further one about 40 bytes, against literal class names. The scope
+attribute described under [What waits for NetWasm.UI](#what-waits-for-netwasmui) would remove that cost.
+
+Built and tested against `NwUi` 0.20.0, the oldest supported version. CI also builds the sample against the newest
+`NwUi` and `NetWasm.Sdk` on nuget.org every week.
 
 ## How it works
 
@@ -100,13 +107,17 @@ Not supported: `@if`, `@each`, `@for`, `@while`, `@function`, `@extend` and plac
 
 ## What waits for NetWasm.UI
 
-Two things need NetWasm.UI's template compiler, proposed there as a small, generic hook
+These need NetWasm.UI itself, proposed there as a small, generic hook
 ([#120](https://github.com/matengo/NetWasm.UI/issues/120)):
 
 - **`<style>` blocks inside a `.nwui` file.** Today a `<style>` beside the root element is a template error.
 - **Scoping without touching the markup:** a scope attribute on every element of the component, written into the
   template's static HTML, so `.title` works without `class="@CardCss.Title"`, and `:deep()` can reach into a child.
   The attribute scoping is already here (`CssScoper`, tested) and will be used when the hook exists.
+- **A served path for a generated asset.** NwUi serves an asset at its path below the project, and the stylesheet is
+  in `obj/`. To serve it at `_content/<PackageId>/<AssemblyName>.styles.css`, the package changes an item of a private
+  NwUi target. If a later NwUi changes that target, the stylesheet is still served and linked, at a longer path under
+  `obj/` (CI checks both). The package already sets `AssetPath` on its `NwUiAsset`, for when NwUi honours it.
 
 ## Repository layout
 

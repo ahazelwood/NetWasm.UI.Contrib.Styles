@@ -26,9 +26,11 @@
   <ItemGroup Condition="'$(NetWasmUIContribStyles)' != 'false'">
     <NetWasmUIContribStylesSideFile Include="**\*.nwui.css;**\*.nwui.scss" Exclude="bin\**;obj\**;$(BaseIntermediateOutputPath)**;$(BaseOutputPath)**" />
   </ItemGroup>
-  <!-- Declared up front: NwUi reads @(NwUiAsset) before this package's targets run. -->
+  <!-- Declared up front: NwUi reads @(NwUiAsset) before this package's targets run. AssetPath is the short served
+       path, for an NwUi that honours the metadata; NwUi 0.20 and 0.21 compute their own, which the target at the end
+       of this file corrects. -->
   <ItemGroup Condition="'@(NetWasmUIContribStylesSideFile)' != ''">
-    <NwUiAsset Include="$(_NetWasmUIContribStylesCss)" />
+    <NwUiAsset Include="$(_NetWasmUIContribStylesCss)" AssetPath="$(AssemblyName).styles.css" />
   </ItemGroup>
 
   <Target Name="_NetWasmUIContribStylesInputs">
@@ -66,9 +68,11 @@
   </Target>
 
   <!-- NwUi serves an asset at its path below the project; the stylesheet is in obj/, so it gets a short path:
-       _content/<PackageId>/<AssemblyName>.styles.css. -->
+       _content/<PackageId>/<AssemblyName>.styles.css. This changes an item of NwUi's private target. If a later NwUi
+       renames them, this target doesn't run and the stylesheet is still served and linked, at its longer path
+       (_content/<PackageId>/obj/nwui-styles/...); CI checks that case with _NetWasmUIContribStylesShortPath=false. -->
   <Target Name="_NetWasmUIContribStylesAssetPath" AfterTargets="_NwUiComputeOwnAssets"
-          Condition="'@(NetWasmUIContribStylesSideFile)' != ''">
+          Condition="'@(NetWasmUIContribStylesSideFile)' != '' and '$(_NetWasmUIContribStylesShortPath)' != 'false'">
     <ItemGroup>
       <_NwUiOwnAsset Condition="'%(_NwUiOwnAsset.Identity)' == '$(_NetWasmUIContribStylesCss)'">
         <AssetPath>$(AssemblyName).styles.css</AssetPath>
