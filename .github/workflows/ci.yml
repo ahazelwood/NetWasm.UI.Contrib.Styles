@@ -72,7 +72,7 @@ jobs:
           path: samples/StylesSample/bin/Release/net10.0-netwasm/publish
 
   # Line and branch coverage of the three packages, from all their tests (Dart Sass and Lightning CSS included),
-  # against the floors in tools/coverage-floor.json. See "Code coverage" in CONTRIBUTING.md.
+  # against the minimums in coverage.json. See AGENTS.md.
   coverage:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -98,8 +98,8 @@ jobs:
             dotnet test "$t" -c Release --collect:"XPlat Code Coverage" --results-directory "$RUNNER_TEMP/coverage"
           done
 
-      - name: Coverage report and floors
-        run: python3 tools/coverage.py "$RUNNER_TEMP/coverage" --floor tools/coverage-floor.json --summary "$GITHUB_STEP_SUMMARY"
+      - name: Coverage against coverage.json
+        run: node tools/coverage.mjs "$RUNNER_TEMP/coverage"
 
       - uses: actions/upload-artifact@v7
         if: always()

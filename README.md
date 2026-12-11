@@ -177,9 +177,10 @@ These need NetWasm.UI itself, proposed there as a small, generic hook
 - `src/NetWasm.UI.Contrib.Styles.Sass`, `tests/NetWasm.UI.Contrib.Styles.Sass.Tests`, `samples/SassSample` and
   `tests/e2e/sass-e2e.mjs`: the Sass package, its tests (some download and run Dart Sass), and an app whose styles need
   full Sass.
-- `tools/coverage.py` and `tools/coverage-floor.json`: code coverage per package and its floors.
+- `tools/coverage.mjs`: the coverage check.
 
-Every change comes with tests and keeps code coverage at or above the floors: see [CONTRIBUTING.md](CONTRIBUTING.md).
+Every change comes with tests, and CI fails if coverage drops below the minimums in `coverage.json`
+(`tools/coverage.mjs` checks the C# results). [AGENTS.md](AGENTS.md) says what each kind of change needs tested.
 
 ```powershell
 dotnet test tests/NetWasm.UI.Contrib.Styles.Tests
