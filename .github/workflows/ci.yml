@@ -423,7 +423,20 @@ jobs:
         run: |
           APP="$RUNNER_TEMP/app"
           mkdir -p "$APP"
-          cp -r samples/SassSample/styles samples/SassSample/*.nwui samples/SassSample/*.scss samples/SassSample/Program.cs "$APP/"
+          # The sample's demos and partials, without its examples shell: an app that only renders the palette.
+          cp -r samples/SassSample/styles samples/SassSample/Demos "$APP/"
+          cat > "$APP/Program.cs" <<'CS'
+          using System.Runtime.InteropServices.JavaScript;
+          using NetWasm.UI.Browser;
+
+          namespace SassSample;
+
+          public static partial class Program
+          {
+              [JSExport("start")]
+              public static void Start() => BrowserApp.Start(new Demos.Palette(), "#app");
+          }
+          CS
           cp global.json "$RUNNER_TEMP/"
           VERSION=$(sed -n 's:.*<VersionPrefix>\(.*\)</VersionPrefix>.*:\1:p' Directory.Build.props)
           NWUI=$(sed -n 's:.*<NwUiVersion>\(.*\)</NwUiVersion>.*:\1:p' Directory.Build.props)

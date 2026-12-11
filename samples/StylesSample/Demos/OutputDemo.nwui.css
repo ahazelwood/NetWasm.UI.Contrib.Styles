@@ -1,4 +1,4 @@
 .names { width: 100%; border-collapse: collapse; font: .85rem ui-monospace, monospace; }
-.names th, .names td { padding: .45rem .6rem; border-bottom: 1px solid #2a2a42; text-align: left; }
+.names th, .names td { padding: .45rem .6rem; border-bottom: 1px solid #2a2a42; text-align: left; overflow-wrap: anywhere; }
 .names th { color: #9a9ab5; font: 600 .75rem system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; }
 .names td + td { color: #2fd5c5; }
