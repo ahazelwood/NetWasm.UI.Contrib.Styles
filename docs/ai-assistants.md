@@ -29,8 +29,9 @@ these lines to it when the project uses this package:
   conditional: `class="@CardCss.Item @(open ? CardCss.IsOpen : null)"`.
 - Every rule names a class of its component (`.card h2`, not `h2`); page-wide conditions use `:global(...)`. A
   parent's rules don't reach into child components.
-- No `<style>` in `.nwui` files, no `@import` in side files. The built-in SCSS has no `@if`/`@each`/maps/functions:
-  use NwUi.Contrib.Styles.Sass for those.
+- `<style scoped>` in a `.nwui` file only if the project's NwUi has template hooks (not 0.20/0.21); it keeps plain
+  class names and reaches children with `:deep()`. A plain `<style>` is page-wide. No `@import` in component styles.
+- The built-in SCSS has no `@if`/`@each`/maps/functions: use NwUi.Contrib.Styles.Sass for those.
 - Read NWCS errors from `dotnet build`; they point at the side file's line.
 - Docs: https://ahazelwood.github.io/NetWasm.UI.Contrib.Styles/llms-full.txt
 ```

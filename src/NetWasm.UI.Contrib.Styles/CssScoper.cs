@@ -10,9 +10,10 @@ namespace NetWasm.UI.Contrib;
 /// native CSS nesting keeps working.
 /// </summary>
 /// <remarks>
-/// Not used by the build yet: the attribute has to be on the component's elements, which only NetWasm.UI's template
-/// compiler can do (proposed upstream as a generic hook). Until then the build scopes by class names
-/// (<see cref="CssClassNames"/>). This class also holds the selector splitting both use.
+/// Used for <c>&lt;style scoped&gt;</c> blocks: NetWasm.UI's template compiler puts the attribute on the component's
+/// elements through its hooks for packages (<c>NwUiElementAttributes</c>). Side stylesheets and
+/// <c>&lt;style module&gt;</c> scope by class names (<see cref="CssClassNames"/>). This class also holds the selector
+/// splitting both use.
 /// </remarks>
 internal static class CssScoper
 {

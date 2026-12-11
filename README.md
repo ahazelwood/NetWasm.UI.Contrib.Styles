@@ -102,6 +102,41 @@ The package lists its side files and SCSS partials (`_tokens.scss`, also in `Net
 page, without a reload. An edit that adds or removes a class changes the generated constants, so the app is rebuilt
 and reloaded as usual. An NwUi without that ignores the items.
 
+## `<style>` blocks in a `.nwui` file
+
+With an NwUi whose template compiler has hooks for packages (proposed in
+[#120](https://github.com/matengo/NetWasm.UI/issues/120), not released yet), a component's styles can also sit in
+the `.nwui` file, beside its root element, as in a Vue single-file component:
+
+```html
+<article class="card">
+    <h3 class="title">@Title</h3>
+    <Badge Text="new" />
+</article>
+
+<style scoped>
+.card { padding: 1rem; border-radius: 12px; }
+.title { margin: 0; }
+h3 { letter-spacing: .02em; }
+.card :deep(.badge) { margin-left: auto; }
+</style>
+```
+
+| Block | What it does |
+|---|---|
+| `<style scoped>` | Matches the component's own elements only. Every element of the template gets the component's scope attribute (`nw-` and 8 characters) and every rule gets `[nw-…]` on its last compound, so the markup keeps its plain class names and element selectors such as `h3` are fine. Child components don't get the attribute: `:deep(x)` reaches into them, and `:global(x)` leaves a compound as written. |
+| `<style module>` | Like a side stylesheet: classes renamed, with `CardCss` constants for the template (`class="@CardCss.Title"`). A module block and a side stylesheet of the same component share one `CardCss`. |
+| `<style>` | Page-wide, written as it is (as in Vue). |
+
+`lang="scss"` uses the built-in SCSS subset (below) in any of them, also with the Sass package, which compiles
+side files only. A component can have several blocks; they go into the project's stylesheet in order, after its side
+stylesheets. Errors point at the line in the `.nwui` file, and an attribute other than `scoped`, `module` or
+`lang` is an error (NWCS012). A `<style>` element inside the markup is an ordinary element, left as it is.
+
+Nothing to set up: the package turns the hooks on when the project's NwUi has them (`NetWasmUIHooksVersion`). With
+NwUi 0.20 or 0.21, a `<style>` beside the root element is NwUi's own template error (NWUI002), and side stylesheets
+work as before. A style edit in a `.nwui` file rebuilds the component, so the dev server reloads the page.
+
 ## Built-in SCSS subset
 
 `.nwui.scss` files are compiled before the classes are renamed. What it supports follows Sass; what it doesn't is an
@@ -152,8 +187,9 @@ diagnostics: [docs/sass.md](docs/sass.md). Without it, this package has no nativ
 | NWCS007 | A partial that can't be found |
 | NWCS008 | (warning) A side stylesheet with no component next to it |
 | NWCS009 | A rule that names none of the component's classes |
-| NWCS010 | `:deep()`, which needs the scope attribute (below) |
+| NWCS010 | `:deep()` in a side stylesheet or `<style module>`; it works in `<style scoped>` |
 | NWCS011 | Two classes that would get the same constant name |
+| NWCS012 | A `<style>` block's attribute other than `scoped`, `module` or `lang="scss"`, or both `scoped` and `module` |
 
 ## Browser targets (opt-in)
 
@@ -177,16 +213,17 @@ post-bundle step it hooks into, errors NWCS101 to NWCS106, incremental builds) i
 ## What waits for NetWasm.UI
 
 These need NetWasm.UI itself, proposed there as a small, generic hook
-([#120](https://github.com/matengo/NetWasm.UI/issues/120)):
+([#120](https://github.com/matengo/NetWasm.UI/issues/120)). The package already uses the hook when the project's
+NwUi has it:
 
-- **`<style>` blocks inside a `.nwui` file.** Today a `<style>` beside the root element is a template error.
-- **Scoping without touching the markup:** a scope attribute on every element of the component, written into the
-  template's static HTML, so `.title` works without `class="@CardCss.Title"`, and `:deep()` can reach into a child.
-  The attribute scoping is already here (`CssScoper`, tested) and will be used when the hook exists.
+- **`<style>` blocks inside a `.nwui` file** and **scoping without touching the markup** (`<style scoped>`, above).
+  Until an NwUi release has the hook, a `<style>` beside the root element is a template error, and side
+  stylesheets scope by class names.
 - **A served path for a generated asset.** NwUi serves an asset at its path below the project, and the stylesheet is
   in `obj/`. To serve it at `_content/<PackageId>/<AssemblyName>.styles.css`, the package changes an item of a private
   NwUi target. If a later NwUi changes that target, the stylesheet is still served and linked, at a longer path under
-  `obj/` (CI checks both). The package already sets `AssetPath` on its `NwUiAsset`, for when NwUi honours it.
+  `obj/` (CI checks both). The package already sets `AssetPath` on its `NwUiAsset`, which an NwUi with the hook
+  honours.
 
 ## Repository layout
 

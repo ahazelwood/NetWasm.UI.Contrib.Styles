@@ -29,9 +29,43 @@
 
   <UsingTask TaskName="NetWasm.UI.Contrib.BundleStyles" AssemblyFile="$(_NetWasmUIContribStylesTask)"
              Condition="Exists('$(_NetWasmUIContribStylesTask)')" />
+  <UsingTask TaskName="NetWasm.UI.Contrib.FindScopedTemplates" AssemblyFile="$(_NetWasmUIContribStylesTask)"
+             Condition="Exists('$(_NetWasmUIContribStylesTask)')" />
   <!-- Out of process, so rebuilding the task in this repository doesn't find it locked by a build node. -->
   <UsingTask TaskName="NetWasm.UI.Contrib.BundleStyles" AssemblyFile="$(_NetWasmUIContribStylesTaskInRepo)" TaskFactory="TaskHostFactory"
              Condition="!Exists('$(_NetWasmUIContribStylesTask)')" />
+  <UsingTask TaskName="NetWasm.UI.Contrib.FindScopedTemplates" AssemblyFile="$(_NetWasmUIContribStylesTaskInRepo)" TaskFactory="TaskHostFactory"
+             Condition="!Exists('$(_NetWasmUIContribStylesTask)')" />
+
+  <!-- <style> blocks in .nwui files, with an NwUi whose template compiler has hooks for packages
+       (NetWasmUIHooksVersion): this package owns the top-level <style> blocks, which NwUi then leaves out of the
+       component. <style scoped> matches the component's own elements through a scope attribute on each of them,
+       <style module> renames classes like a side stylesheet, and a plain <style> is page-wide. Without the hooks, a
+       <style> beside the root element stays NwUi's own error (NWUI002), and side stylesheets work as before. -->
+  <PropertyGroup Condition="'$(NetWasmUIHooksVersion)' != '' and '$(NetWasmUIContribStyles)' != 'false'">
+    <_NetWasmUIContribStylesBlocks>true</_NetWasmUIContribStylesBlocks>
+    <NetWasmUITemplateBlocks>$(NetWasmUITemplateBlocks);style</NetWasmUITemplateBlocks>
+    <NwUiPrepareTemplatesDependsOn>$(NwUiPrepareTemplatesDependsOn);_NetWasmUIContribStylesScopes</NwUiPrepareTemplatesDependsOn>
+    <NwUiComputeOwnAssetsDependsOn>$(NwUiComputeOwnAssetsDependsOn);_NetWasmUIContribStylesBlockAsset</NwUiComputeOwnAssetsDependsOn>
+  </PropertyGroup>
+
+  <!-- The scope attribute (nw- and 8 characters) on every element of a template with a <style scoped> block. On every
+       build, design-time ones too, since the template compiler needs it each time. -->
+  <Target Name="_NetWasmUIContribStylesScopes" Condition="'$(_NetWasmUIContribStylesBlocks)' == 'true'">
+    <ItemGroup>
+      <_NetWasmUIContribStylesScopeTemplate Remove="@(_NetWasmUIContribStylesScopeTemplate)" />
+      <_NetWasmUIContribStylesScopeTemplate Include="@(AdditionalFiles)" Condition="'%(Extension)' == '.nwui'" />
+    </ItemGroup>
+    <FindScopedTemplates Templates="@(_NetWasmUIContribStylesScopeTemplate)" ProjectDirectory="$(MSBuildProjectDirectory)"
+                         AssemblyName="$(AssemblyName)" Condition="'@(_NetWasmUIContribStylesScopeTemplate)' != ''">
+      <Output TaskParameter="Scoped" ItemName="_NetWasmUIContribStylesScoped" />
+    </FindScopedTemplates>
+    <ItemGroup Condition="'@(_NetWasmUIContribStylesScoped)' != ''">
+      <AdditionalFiles Remove="@(_NetWasmUIContribStylesScoped)" />
+      <AdditionalFiles Include="@(_NetWasmUIContribStylesScoped)"
+                       NwUiElementAttributes="%(_NetWasmUIContribStylesScoped.NwUiElementAttributes) %(_NetWasmUIContribStylesScoped.ScopeAttribute)" />
+    </ItemGroup>
+  </Target>
 
   <ItemGroup Condition="'$(NetWasmUIContribStyles)' != 'false'">
     <NetWasmUIContribStylesSideFile Include="**\*.nwui.css;**\*.nwui.scss" Exclude="bin\**;obj\**;$(BaseIntermediateOutputPath)**;$(BaseOutputPath)**" />
@@ -81,22 +115,34 @@
   </Target>
 
   <Target Name="_NetWasmUIContribStylesBuild" DependsOnTargets="_NetWasmUIContribStylesInputs"
-          Condition="'@(NetWasmUIContribStylesSideFile)' != '' and '$(DesignTimeBuild)' != 'true'"
+          Condition="('@(NetWasmUIContribStylesSideFile)' != '' or '$(_NetWasmUIContribStylesBlocks)' == 'true') and '$(DesignTimeBuild)' != 'true'"
           Inputs="@(_NetWasmUIContribStylesInput);$(MSBuildThisFileFullPath)"
           Outputs="$(NetWasmUIContribStylesBundleFile);$(_NetWasmUIContribStylesCode)">
     <BundleStyles Templates="@(_NetWasmUIContribStylesTemplate)" SideFiles="@(NetWasmUIContribStylesSideFile)"
                   LoadPaths="@(_NetWasmUIContribStylesLoadPath)" ProjectDirectory="$(MSBuildProjectDirectory)"
-                  AssemblyName="$(AssemblyName)" RootNamespace="$(RootNamespace)"
+                  AssemblyName="$(AssemblyName)" RootNamespace="$(RootNamespace)" StyleBlocks="$(_NetWasmUIContribStylesBlocks)"
                   OutputFile="$(NetWasmUIContribStylesBundleFile)" CodeFile="$(_NetWasmUIContribStylesCode)" />
   </Target>
 
   <!-- Before compiling (the constants), and before NwUi collects the project's assets (the stylesheet). A design-time
        build doesn't run the task but still sees the constants from the last build. -->
   <Target Name="NetWasmUIContribStylesBundle" DependsOnTargets="_NetWasmUIContribStylesBuild;$(NetWasmUIContribStylesPostBundleTargets)"
-          BeforeTargets="CoreCompile;GetNwUiAssets" Condition="'@(NetWasmUIContribStylesSideFile)' != ''">
+          BeforeTargets="CoreCompile;GetNwUiAssets" Condition="'@(NetWasmUIContribStylesSideFile)' != '' or '$(_NetWasmUIContribStylesBlocks)' == 'true'">
     <ItemGroup>
       <Compile Include="$(_NetWasmUIContribStylesCode)" Condition="Exists('$(_NetWasmUIContribStylesCode)')" />
       <FileWrites Include="$(_NetWasmUIContribStylesCss);$(NetWasmUIContribStylesBundleFile);$(_NetWasmUIContribStylesCode)" />
+    </ItemGroup>
+  </Target>
+
+  <!-- A project whose styles are all in <style> blocks: the stylesheet becomes an asset here, once it is known to have
+       rules (with side stylesheets it is declared at evaluation, above). -->
+  <Target Name="_NetWasmUIContribStylesBlockAsset" DependsOnTargets="NetWasmUIContribStylesBundle"
+          Condition="'@(NetWasmUIContribStylesSideFile)' == '' and '$(_NetWasmUIContribStylesBlocks)' == 'true'">
+    <PropertyGroup>
+      <_NetWasmUIContribStylesHasRules Condition="Exists('$(_NetWasmUIContribStylesCss)') and '$([System.IO.File]::ReadAllText($(_NetWasmUIContribStylesCss)).Trim())' != ''">true</_NetWasmUIContribStylesHasRules>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(_NetWasmUIContribStylesHasRules)' == 'true'">
+      <NwUiAsset Include="$(_NetWasmUIContribStylesCss)" AssetPath="$(AssemblyName).styles.css" />
     </ItemGroup>
   </Target>
 
@@ -105,7 +151,7 @@
        renames them, this target doesn't run and the stylesheet is still served and linked, at its longer path
        (_content/<PackageId>/obj/nwui-styles/...); CI checks that case with _NetWasmUIContribStylesShortPath=false. -->
   <Target Name="_NetWasmUIContribStylesAssetPath" AfterTargets="_NwUiComputeOwnAssets"
-          Condition="'@(NetWasmUIContribStylesSideFile)' != '' and '$(_NetWasmUIContribStylesShortPath)' != 'false'">
+          Condition="('@(NetWasmUIContribStylesSideFile)' != '' or '$(_NetWasmUIContribStylesHasRules)' == 'true') and '$(_NetWasmUIContribStylesShortPath)' != 'false'">
     <!-- NwUi's items are full paths. Ours is compared as one too: on Linux and macOS, BaseIntermediateOutputPath is
          obj\, so the stylesheet's path has obj// in it, which a full path doesn't. -->
     <PropertyGroup>

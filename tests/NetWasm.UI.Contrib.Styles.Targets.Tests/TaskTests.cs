@@ -56,6 +56,23 @@ public class TaskTests
         Assert.Contains("InvalidMediaQuery", d.Message);
     }
 
+    [Fact]
+    public void An_error_in_a_style_block_is_reported_on_its_template()
+    {
+        const string bundle = "/* Widgets/Card.nwui <style scoped> */\n.card[nw-x]:bad(){color: red;}\n";
+        var d = LightningCssErrors.Map(
+            Panic("Error { kind: UnexpectedToken(Ident(\"bad\")), " + At(1, 12) + " }"),
+            Dir + "obj/bundle/App.styles.css",
+            bundle,
+            Dir,
+            Dir + "App.csproj",
+            "defaults");
+
+        Assert.Equal("NWCS101", d.Code);
+        Assert.Equal(Path.GetFullPath(Dir + "Widgets/Card.nwui"), d.File);
+        Assert.Contains(".card[nw-x]:bad(){color: red;}", d.Message);
+    }
+
     [Theory]
     [InlineData("BrowserNotFound(\"nonsense\")")]
     [InlineData("UnknownBrowserVersion(\"chrome\", \"9999\")")]

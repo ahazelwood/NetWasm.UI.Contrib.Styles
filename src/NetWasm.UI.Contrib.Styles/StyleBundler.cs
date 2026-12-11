@@ -66,6 +66,10 @@ internal static class StyleBundler
     /// CSS's path. For these, the text in <paramref name="sideFiles"/> is the compiled CSS, read as plain CSS, and its
     /// diagnostics are at the compiled file.
     /// </param>
+    /// <param name="styleBlocks">
+    /// Read the templates' top-level <c>&lt;style&gt;</c> blocks too. Only with a NetWasm.UI whose template compiler
+    /// leaves them to this package (<c>NetWasmUIHooksVersion</c>); without, a block is NetWasm.UI's own error.
+    /// </param>
     public static Result Bundle(
         IEnumerable<(string Path, string Text)> templates,
         IEnumerable<(string Path, string Text)> sideFiles,
@@ -74,7 +78,8 @@ internal static class StyleBundler
         string? rootNamespace,
         IReadOnlyList<string> loadPaths,
         System.Func<string, string?> readFile,
-        IReadOnlyDictionary<string, string>? compiled = null)
+        IReadOnlyDictionary<string, string>? compiled = null,
+        bool styleBlocks = false)
     {
         var diagnostics = new List<StyleDiagnostic>();
         var css = new StringBuilder();
@@ -115,9 +120,42 @@ internal static class StyleBundler
             list.Add(side);
         }
 
+        // Templates with <style> blocks, also by project-relative path.
+        var blocksOf = new Dictionary<string, List<StyleBlock>>(System.StringComparer.Ordinal);
+        if (styleBlocks)
+        {
+            foreach (var pair in components)
+            {
+                List<StyleBlock> found;
+                try
+                {
+                    found = StyleBlocks.Find(pair.Value, new StyleSource(pair.Key, pair.Value, 0));
+                }
+                catch (StyleException ex)
+                {
+                    Report(ex, diagnostics, null);
+                    continue;
+                }
+
+                if (found.Count == 0)
+                {
+                    continue;
+                }
+
+                var key = StyleScope.RelativePath(pair.Key, projectDir).ToUpperInvariant();
+                owners[key] = pair.Key;
+                blocksOf[key] = found;
+                if (!byComponent.ContainsKey(key))
+                {
+                    byComponent[key] = new List<(string, string)>();
+                }
+            }
+        }
+
         foreach (var entry in byComponent)
         {
             var component = owners[entry.Key];
+            var template = components[component];
             var suffix = StyleScope.Suffix(assemblyName, component, projectDir);
             var classes = new SortedSet<string>(System.StringComparer.Ordinal);
             var sides = entry.Value;
@@ -127,17 +165,41 @@ internal static class StyleBundler
                 var label = StyleScope.RelativePath(sidePath, projectDir);
                 if (compiled != null && compiled.TryGetValue(sidePath, out var compiledPath))
                 {
-                    Compile(sideText, new StyleSource(compiledPath, sideText, 0), false, suffix, classes, label, css, loadPaths, readFile, diagnostics, label);
+                    Compile(sideText, new StyleSource(compiledPath, sideText, 0), false, Mode.Rename, suffix, classes, label, css, loadPaths, readFile, diagnostics, label);
                     continue;
                 }
 
                 var isScss = sidePath.EndsWith(".scss", System.StringComparison.OrdinalIgnoreCase);
-                Compile(sideText, new StyleSource(sidePath, sideText, 0), isScss, suffix, classes, label, css, loadPaths, readFile, diagnostics);
+                Compile(sideText, new StyleSource(sidePath, sideText, 0), isScss, Mode.Rename, suffix, classes, label, css, loadPaths, readFile, diagnostics);
+            }
+
+            var moduleBlock = false;
+            if (blocksOf.TryGetValue(entry.Key, out var blocks))
+            {
+                var name = StyleScope.RelativePath(component, projectDir);
+                foreach (var block in blocks)
+                {
+                    var at = new StyleSource(component, template, block.ContentOffset);
+                    switch (block.Kind)
+                    {
+                        case StyleBlockKind.Module:
+                            moduleBlock = true;
+                            Compile(block.Content, at, block.IsScss, Mode.Rename, suffix, classes, name + " <style module>", css, loadPaths, readFile, diagnostics);
+                            break;
+                        case StyleBlockKind.Scoped:
+                            Compile(block.Content, at, block.IsScss, Mode.Scope, "nw-" + suffix, classes, name + " <style scoped>", css, loadPaths, readFile, diagnostics);
+                            break;
+                        default:
+                            Compile(block.Content, at, block.IsScss, Mode.None, suffix, classes, name + " <style>", css, loadPaths, readFile, diagnostics);
+                            break;
+                    }
+                }
             }
 
             if (classes.Count > 0)
             {
-                WriteConstants(component, components[component], sides[0].Path, projectDir, rootNamespace, suffix, classes, code, diagnostics);
+                var from = sides.Count > 0 ? sides[0].Path : component;
+                WriteConstants(component, template, from, moduleBlock && sides.Count == 0 ? " <style module>" : string.Empty, projectDir, rootNamespace, suffix, classes, code, diagnostics);
             }
         }
 
@@ -147,10 +209,23 @@ internal static class StyleBundler
         return new Result(css.ToString(), source, diagnostics);
     }
 
+    private enum Mode
+    {
+        /// <summary>Classes renamed with the component's suffix (side files, <c>&lt;style module&gt;</c>).</summary>
+        Rename,
+
+        /// <summary>Selectors get the component's scope attribute (<c>&lt;style scoped&gt;</c>); the suffix is the attribute.</summary>
+        Scope,
+
+        /// <summary>Written as it is (<c>&lt;style&gt;</c>).</summary>
+        None,
+    }
+
     private static void Compile(
         string text,
         StyleSource source,
         bool isScss,
+        Mode mode,
         string suffix,
         ISet<string> classes,
         string label,
@@ -168,7 +243,15 @@ internal static class StyleBundler
                 nodes = ScssCompiler.Compile(nodes, loadPaths, readFile);
             }
 
-            CssClassNames.Rename(nodes, suffix, classes);
+            if (mode == Mode.Rename)
+            {
+                CssClassNames.Rename(nodes, suffix, classes);
+            }
+            else if (mode == Mode.Scope)
+            {
+                CssScoper.Scope(nodes, suffix);
+            }
+
             if (nodes.Count == 0)
             {
                 return;
@@ -179,10 +262,15 @@ internal static class StyleBundler
         }
         catch (StyleException ex)
         {
-            var (line, column) = ex.Origin.Position(ex.Offset);
-            var message = compiledFrom == null ? ex.Message : $"{ex.Message} (in the CSS compiled from {compiledFrom})";
-            diagnostics.Add(new StyleDiagnostic(ex.Code, message, ex.Origin.Path, line, column, isWarning: false));
+            Report(ex, diagnostics, compiledFrom);
         }
+    }
+
+    private static void Report(StyleException ex, List<StyleDiagnostic> diagnostics, string? compiledFrom)
+    {
+        var (line, column) = ex.Origin.Position(ex.Offset);
+        var message = compiledFrom == null ? ex.Message : $"{ex.Message} (in the CSS compiled from {compiledFrom})";
+        diagnostics.Add(new StyleDiagnostic(ex.Code, message, ex.Origin.Path, line, column, isWarning: false));
     }
 
     /// <summary>
@@ -193,6 +281,7 @@ internal static class StyleBundler
         string component,
         string template,
         string firstSide,
+        string fromSuffix,
         string? projectDir,
         string? rootNamespace,
         string suffix,
@@ -232,7 +321,7 @@ internal static class StyleBundler
         }
 
         code.Append(indent).Append("/// <summary>The scoped class names of ").Append(Xml(stem))
-            .Append(", from ").Append(Xml(System.IO.Path.GetFileName(firstSide))).Append(".</summary>\n");
+            .Append(", from ").Append(Xml(System.IO.Path.GetFileName(firstSide) + fromSuffix)).Append(".</summary>\n");
         code.Append(indent).Append("[global::System.CodeDom.Compiler.GeneratedCode(\"NwUi.Contrib.Styles\", null)]\n");
         code.Append(indent).Append("internal static partial class ").Append(type).Append('\n').Append(indent).Append("{\n");
         foreach (var pair in names)

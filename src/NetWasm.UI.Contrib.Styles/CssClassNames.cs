@@ -135,7 +135,7 @@ internal static class CssClassNames
             {
                 throw new StyleException(
                     "NWCS010",
-                    "':deep()' needs the scope attribute, which NetWasm.UI's template compiler doesn't add yet. Style a child component in its own stylesheet, or select it with :global() and a class it doesn't scope.",
+                    "':deep()' needs the scope attribute, so it only works in a <style scoped> block (with an NwUi whose templates have hooks for packages). Here, style a child component in its own stylesheet, or select it with :global() and a class it doesn't scope.",
                     at.Origin,
                     at.Offset);
             }

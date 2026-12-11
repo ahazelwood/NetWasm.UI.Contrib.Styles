@@ -1,7 +1,7 @@
 {
   "$comment": "Minimum coverage, in percent, checked by CI (tools/coverage.mjs, from all the C# tests on Linux, Dart Sass and Lightning CSS included). Set just below the numbers of 11 Dec 2026. Raise these when coverage goes up; lower them only with a reason in the pull request.",
   "dotnet": {
-    "NetWasm.UI.Contrib.Styles": { "lines": 87.5, "branches": 75 },
+    "NetWasm.UI.Contrib.Styles": { "lines": 89, "branches": 77 },
     "NetWasm.UI.Contrib.Styles.Sass": { "lines": 87, "branches": 80 },
     "NetWasm.UI.Contrib.Styles.Targets": { "lines": 88, "branches": 80 }
   }

@@ -3,8 +3,8 @@ namespace NetWasm.UI.Contrib;
 /// <summary>
 /// A component's scope name: <c>nw-</c> and 8 base-36 characters, a hash of the assembly name and the component's
 /// project-relative path. Its 8 characters are the suffix of the component's class names
-/// (<see cref="CssClassNames"/>); the whole name is the attribute that attribute scoping (<see cref="CssScoper"/>) will
-/// use once NetWasm.UI's template compiler can add it to a component's elements.
+/// (<see cref="CssClassNames"/>); the whole name is the attribute of <c>&lt;style scoped&gt;</c> blocks
+/// (<see cref="CssScoper"/>), which NetWasm.UI's template compiler adds to the component's elements.
 /// </summary>
 internal static class StyleScope
 {

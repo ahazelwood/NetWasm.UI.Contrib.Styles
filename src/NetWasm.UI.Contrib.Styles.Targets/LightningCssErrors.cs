@@ -108,6 +108,13 @@ internal static class LightningCssErrors
             return new TargetsDiagnostic("NWCS101", $"Lightning CSS: {kind} (at {snippet})", bundleFile, index + 1, column);
         }
 
+        // A <style> block's rules are labelled "Card.nwui <style scoped>": the file is the template.
+        var block = label.IndexOf(" <style", System.StringComparison.Ordinal);
+        if (block > 0)
+        {
+            label = label.Substring(0, block);
+        }
+
         var side = Path.GetFullPath(Path.Combine(projectDirectory, label.Replace("* /", "*/")));
         return new TargetsDiagnostic(
             "NWCS101",
