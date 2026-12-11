@@ -53,6 +53,27 @@ jobs:
           name: sample
           path: samples/StylesSample/bin/Release/net10.0-netwasm/publish
 
+  unit-tests-os:
+    # The main package's unit tests on Windows and macOS; the build job above runs them on Linux.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Unit tests
+        run: dotnet test tests/NetWasm.UI.Contrib.Styles.Tests -c Release
+
   browsers:
     # The published sample in each engine: computed styles of every component, the stylesheet linked once.
     needs: build
@@ -249,7 +270,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     env:
