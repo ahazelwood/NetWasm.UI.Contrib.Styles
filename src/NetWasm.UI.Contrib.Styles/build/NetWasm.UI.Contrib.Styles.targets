@@ -17,10 +17,10 @@
     <_NetWasmUIContribStylesCode>$(_NetWasmUIContribStylesDir)$(AssemblyName).styles.g.cs</_NetWasmUIContribStylesCode>
   </PropertyGroup>
 
-  <UsingTask TaskName="NetWasm.UI.Contrib.Styles.BundleStyles" AssemblyFile="$(_NetWasmUIContribStylesTask)"
+  <UsingTask TaskName="NetWasm.UI.Contrib.BundleStyles" AssemblyFile="$(_NetWasmUIContribStylesTask)"
              Condition="Exists('$(_NetWasmUIContribStylesTask)')" />
   <!-- Out of process, so rebuilding the task in this repository doesn't find it locked by a build node. -->
-  <UsingTask TaskName="NetWasm.UI.Contrib.Styles.BundleStyles" AssemblyFile="$(_NetWasmUIContribStylesTaskInRepo)" TaskFactory="TaskHostFactory"
+  <UsingTask TaskName="NetWasm.UI.Contrib.BundleStyles" AssemblyFile="$(_NetWasmUIContribStylesTaskInRepo)" TaskFactory="TaskHostFactory"
              Condition="!Exists('$(_NetWasmUIContribStylesTask)')" />
 
   <ItemGroup Condition="'$(NetWasmUIContribStyles)' != 'false'">

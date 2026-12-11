@@ -3,7 +3,7 @@
        dotnet build and in Visual Studio's MSBuild. -->
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
-    <RootNamespace>NetWasm.UI.Contrib.Styles</RootNamespace>
+    <RootNamespace>NetWasm.UI.Contrib</RootNamespace>
     <AssemblyName>NetWasm.UI.Contrib.Styles</AssemblyName>
     <PackageId>NetWasm.UI.Contrib.Styles</PackageId>
     <IsPackable>true</IsPackable>

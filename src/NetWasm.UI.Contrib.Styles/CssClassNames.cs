@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace NetWasm.UI.Contrib.Styles;
+namespace NetWasm.UI.Contrib;
 
 /// <summary>
 /// Scopes a component's CSS by renaming its classes: <c>.title</c> becomes <c>.title-k3x9a0qe</c>, a name no other

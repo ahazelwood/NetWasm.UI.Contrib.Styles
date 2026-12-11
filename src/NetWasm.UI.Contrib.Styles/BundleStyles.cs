@@ -4,7 +4,7 @@ using System.Text;
 using Microsoft.Build.Framework;
 using Microsoft.Build.Utilities;
 
-namespace NetWasm.UI.Contrib.Styles;
+namespace NetWasm.UI.Contrib;
 
 /// <summary>
 /// Writes a project's component stylesheet (<c>&lt;Assembly&gt;.styles.css</c>) from its side stylesheets, and the C#

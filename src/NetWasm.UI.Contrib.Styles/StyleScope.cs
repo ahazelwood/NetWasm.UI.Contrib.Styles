@@ -1,4 +1,4 @@
-namespace NetWasm.UI.Contrib.Styles;
+namespace NetWasm.UI.Contrib;
 
 /// <summary>
 /// A component's scope name: <c>nw-</c> and 8 base-36 characters, a hash of the assembly name and the component's

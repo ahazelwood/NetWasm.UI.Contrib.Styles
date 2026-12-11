@@ -1,5 +1,5 @@
 using System.Text;
-using NetWasm.UI.Contrib.Styles;
+using NetWasm.UI.Contrib;
 
 namespace NetWasm.UI.Contrib.Styles.Tests;
 

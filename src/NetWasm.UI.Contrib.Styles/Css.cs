@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace NetWasm.UI.Contrib.Styles;
+namespace NetWasm.UI.Contrib;
 
 /// <summary>Where a piece of CSS came from: for error messages with a file, line and column.</summary>
 internal sealed class StyleSource
