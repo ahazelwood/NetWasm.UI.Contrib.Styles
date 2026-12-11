@@ -5,7 +5,7 @@ using NetWasm.UI.Contrib;
 namespace NetWasm.UI.Contrib.Styles.Tests;
 
 /// <summary>
-/// The hand-over to a package that compiles side files itself (NetWasm.UI.Contrib.Styles.Sass): a side file's
+/// The hand-over to a package that compiles side files itself (NwUi.Contrib.Styles.Sass): a side file's
 /// <c>CompiledCss</c> is bundled as plain CSS in place of the side file.
 /// </summary>
 public class CompiledCssTests

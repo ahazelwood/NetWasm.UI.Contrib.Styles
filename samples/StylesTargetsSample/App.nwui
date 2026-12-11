@@ -1,6 +1,6 @@
 @* No side stylesheet: its .label is styled by nothing. *@
 <main>
-    <h1>NetWasm.UI.Contrib.Styles.Targets</h1>
+    <h1>NwUi.Contrib.Styles.Targets</h1>
     <p class="label" id="page-label">Page label</p>
     <Card Title="Lowered" />
 </main>

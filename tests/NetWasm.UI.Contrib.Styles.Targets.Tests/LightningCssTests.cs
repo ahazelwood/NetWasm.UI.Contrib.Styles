@@ -4,7 +4,7 @@ namespace NetWasm.UI.Contrib.Styles.Targets.Tests;
 
 /// <summary>
 /// The task with the real, pinned Lightning CSS for this machine: downloaded once (checked against both hashes) into
-/// the test output folder, then run on bundles like the ones NetWasm.UI.Contrib.Styles writes.
+/// the test output folder, then run on bundles like the ones NwUi.Contrib.Styles writes.
 /// </summary>
 public class LightningCssTests
 {

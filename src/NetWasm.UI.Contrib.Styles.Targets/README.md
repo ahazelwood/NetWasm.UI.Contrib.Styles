@@ -1,6 +1,6 @@
-# NetWasm.UI.Contrib.Styles.Targets
+# NwUi.Contrib.Styles.Targets
 
-An opt-in companion to [NetWasm.UI.Contrib.Styles](https://www.nuget.org/packages/NetWasm.UI.Contrib.Styles). The
+An opt-in companion to [NwUi.Contrib.Styles](https://www.nuget.org/packages/NwUi.Contrib.Styles). The
 bundled component stylesheet (`<AssemblyName>.styles.css`) is run through [Lightning CSS](https://lightningcss.dev):
 
 - modern syntax the browsers you list lack is lowered (native CSS nesting, `oklch()`, `color-mix()`, `lab()`, ...);
@@ -8,13 +8,13 @@ bundled component stylesheet (`<AssemblyName>.styles.css`) is run through [Light
 - it is minified in Release.
 
 ```xml
-<PackageReference Include="NetWasm.UI.Contrib.Styles.Targets" Version="0.1.0" PrivateAssets="all" />
+<PackageReference Include="NwUi.Contrib.Styles.Targets" Version="0.1.0" PrivateAssets="all" />
 <PropertyGroup>
   <NetWasmUIContribStylesBrowsers>chrome >= 100, firefox >= 100, safari >= 15</NetWasmUIContribStylesBrowsers>
 </PropertyGroup>
 ```
 
-It brings `NetWasm.UI.Contrib.Styles` with it. Without a browsers query it targets the browsers NwUi itself runs in
+It brings `NwUi.Contrib.Styles` with it. Without a browsers query it targets the browsers NwUi itself runs in
 (Chrome and Edge 137+, Firefox 131+, Safari 18.4+).
 
 Lightning CSS is a native program. It is not in this package: on the first build, the official build for your OS and
@@ -39,7 +39,7 @@ proxy, set `NetWasmUIContribStylesLightningCssRegistry` to an npm registry mirro
 | NWCS103 | No Lightning CSS build for this OS and CPU, or `NetWasmUIContribStylesLightningCss` doesn't exist |
 | NWCS104 | The download failed, or a file is not the pinned build (SHA-256) |
 | NWCS105 | Lightning CSS failed otherwise (crashed, timed out) |
-| NWCS106 | `NetWasm.UI.Contrib.Styles` is older than this package |
+| NWCS106 | `NwUi.Contrib.Styles` is older than this package |
 
 Lightning CSS is MPL-2.0 licensed; its source is at https://github.com/parcel-bundler/lightningcss. A community
 package, not part of NetWasm.UI. MIT.

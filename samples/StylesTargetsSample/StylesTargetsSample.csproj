@@ -1,5 +1,5 @@
 <Project Sdk="NetWasm.Sdk">
-  <!-- The StylesSample idea with NetWasm.UI.Contrib.Styles.Targets: Card.nwui.css is written with native nesting and
+  <!-- The StylesSample idea with NwUi.Contrib.Styles.Targets: Card.nwui.css is written with native nesting and
        modern colours, and the browsers below are old enough that Lightning CSS lowers them. -->
   <PropertyGroup>
     <TargetFramework>net10.0-netwasm</TargetFramework>
@@ -16,7 +16,7 @@
   <ItemGroup>
     <PackageReference Include="NwUi" Version="$(NwUiVersion)" />
     <PackageReference Include="NwUi.Browser" Version="$(NwUiVersion)" />
-    <!-- Build the two tasks; a PackageReference to NetWasm.UI.Contrib.Styles.Targets does this for an app. -->
+    <!-- Build the two tasks; a PackageReference to NwUi.Contrib.Styles.Targets does this for an app. -->
     <ProjectReference Include="..\..\src\NetWasm.UI.Contrib.Styles\NetWasm.UI.Contrib.Styles.csproj"
                       ReferenceOutputAssembly="false" PrivateAssets="all"
                       UndefineProperties="TargetFramework" SkipGetTargetFrameworkProperties="true" />
@@ -28,8 +28,8 @@
 
   <!-- A ProjectReference doesn't import the packages' build files, as a PackageReference would; NuGet imports every
        package's .props before every package's .targets, as here. -->
-  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NetWasm.UI.Contrib.Styles.props" />
-  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles.Targets\build\NetWasm.UI.Contrib.Styles.Targets.props" />
-  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NetWasm.UI.Contrib.Styles.targets" />
-  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles.Targets\build\NetWasm.UI.Contrib.Styles.Targets.targets" />
+  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NwUi.Contrib.Styles.props" />
+  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles.Targets\build\NwUi.Contrib.Styles.Targets.props" />
+  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NwUi.Contrib.Styles.targets" />
+  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles.Targets\build\NwUi.Contrib.Styles.Targets.targets" />
 </Project>

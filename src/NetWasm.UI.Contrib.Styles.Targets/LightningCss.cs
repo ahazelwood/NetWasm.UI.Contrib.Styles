@@ -11,7 +11,7 @@ namespace NetWasm.UI.Contrib;
 /// <summary>
 /// Runs the bundled component stylesheet through Lightning CSS for the browsers in <see cref="Browsers"/>: lowers
 /// modern syntax they lack (nesting, modern colours, ...), adds vendor prefixes, and minifies when asked. Run by
-/// build/NetWasm.UI.Contrib.Styles.Targets.targets; see docs/browser-targets.md.
+/// build/NwUi.Contrib.Styles.Targets.targets; see docs/browser-targets.md.
 /// </summary>
 public sealed class LightningCss : Task
 {

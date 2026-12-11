@@ -1,4 +1,4 @@
-# NetWasm.UI.Contrib.Styles.Sass
+# NwUi.Contrib.Styles.Sass
 
 An opt-in sister package. With it, `.nwui.scss` side files are compiled by [Dart Sass](https://sass-lang.com/dart-sass),
 the reference Sass implementation, instead of the built-in SCSS subset. Everything Sass supports works: `@if`, `@each`,
@@ -6,10 +6,10 @@ the reference Sass implementation, instead of the built-in SCSS subset. Everythi
 generates the constants exactly as it does for any other side stylesheet.
 
 ```xml
-<PackageReference Include="NetWasm.UI.Contrib.Styles.Sass" Version="0.1.0" PrivateAssets="all" />
+<PackageReference Include="NwUi.Contrib.Styles.Sass" Version="0.1.0" PrivateAssets="all" />
 ```
 
-It brings `NetWasm.UI.Contrib.Styles` with it. Without this package nothing changes: the main package has no native
+It brings `NwUi.Contrib.Styles` with it. Without this package nothing changes: the main package has no native
 tools and never downloads anything.
 
 ## Design
@@ -24,7 +24,7 @@ No Node and no npm.
   linux-x64, 4.8 MB for windows-x64, 4.3 MB for macos-arm64), about 11 MB unpacked. Shipping the twelve desktop
   archives inside the package would make it about 54 MB, for a 4.5 MB file each machine actually uses; so the package
   holds only a managed MSBuild task (`netstandard2.0`, like the main package's) and a table of archives.
-- **Cache:** `<NuGet packages folder>/netwasm.ui.contrib.styles.sass/dart-sass/<Sass version>/<platform>/`, next to the
+- **Cache:** `<NuGet packages folder>/nwui.contrib.styles.sass/dart-sass/<Sass version>/<platform>/`, next to the
   package itself, so `dotnet nuget locals all --clear` removes it with the rest. The download goes to a temporary
   folder, is checked, unpacked, and moved into place in one step, so parallel builds of several projects can't see a
   half-written copy: the first to finish wins and the others use it.
@@ -40,7 +40,7 @@ No Node and no npm.
 
 ### Version pinning and integrity
 
-- One Dart Sass version per package version (this one: **1.109.0**), in `build/NetWasm.UI.Contrib.Styles.Sass.targets`
+- One Dart Sass version per package version (this one: **1.109.0**), in `build/NwUi.Contrib.Styles.Sass.targets`
   as one item per archive with its file name and **SHA-256**. The hashes were checked against the digests GitHub
   publishes for the release assets and against downloads of the archives.
 - The archive is hashed before it is unpacked. A mismatch is NWCS204 and nothing is unpacked or kept. There is no way
@@ -51,7 +51,7 @@ No Node and no npm.
 
 ### How the main package hands a file over
 
-The extension point is two names in `build/NetWasm.UI.Contrib.Styles.targets` and `BundleStyles`, both inert unless
+The extension point is two names in `build/NwUi.Contrib.Styles.targets` and `BundleStyles`, both inert unless
 something sets them:
 
 - **`NetWasmUIContribStylesCompileDependsOn`** (property): targets that run before the bundle collects its inputs.

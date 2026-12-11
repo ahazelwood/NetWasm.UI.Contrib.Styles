@@ -10,7 +10,7 @@
   <ItemGroup>
     <PackageReference Include="NwUi" Version="$(NwUiVersion)" />
     <PackageReference Include="NwUi.Browser" Version="$(NwUiVersion)" />
-    <!-- Builds the task; a PackageReference to NetWasm.UI.Contrib.Styles does this for an app. -->
+    <!-- Builds the task; a PackageReference to NwUi.Contrib.Styles does this for an app. -->
     <ProjectReference Include="..\..\src\NetWasm.UI.Contrib.Styles\NetWasm.UI.Contrib.Styles.csproj"
                       ReferenceOutputAssembly="false" PrivateAssets="all"
                       UndefineProperties="TargetFramework" SkipGetTargetFrameworkProperties="true" />
@@ -18,6 +18,6 @@
   </ItemGroup>
 
   <!-- A ProjectReference doesn't import the package's build files, as a PackageReference would. -->
-  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NetWasm.UI.Contrib.Styles.props" />
-  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NetWasm.UI.Contrib.Styles.targets" />
+  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NwUi.Contrib.Styles.props" />
+  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NwUi.Contrib.Styles.targets" />
 </Project>

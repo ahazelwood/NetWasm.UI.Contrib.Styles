@@ -1,5 +1,5 @@
 <Project Sdk="NetWasm.Sdk">
-  <!-- Component styles that need full Sass: NetWasm.UI.Contrib.Styles.Sass compiles the .nwui.scss files with Dart Sass. -->
+  <!-- Component styles that need full Sass: NwUi.Contrib.Styles.Sass compiles the .nwui.scss files with Dart Sass. -->
   <PropertyGroup>
     <TargetFramework>net10.0-netwasm</TargetFramework>
     <OutputType>JsModule</OutputType>
@@ -13,7 +13,7 @@
   <ItemGroup>
     <PackageReference Include="NwUi" Version="$(NwUiVersion)" />
     <PackageReference Include="NwUi.Browser" Version="$(NwUiVersion)" />
-    <!-- Build the tasks; a PackageReference to NetWasm.UI.Contrib.Styles.Sass does this for an app. -->
+    <!-- Build the tasks; a PackageReference to NwUi.Contrib.Styles.Sass does this for an app. -->
     <ProjectReference Include="..\..\src\NetWasm.UI.Contrib.Styles\NetWasm.UI.Contrib.Styles.csproj"
                       ReferenceOutputAssembly="false" PrivateAssets="all"
                       UndefineProperties="TargetFramework" SkipGetTargetFrameworkProperties="true" />
@@ -24,8 +24,8 @@
   </ItemGroup>
 
   <!-- A ProjectReference doesn't import the packages' build files, as a PackageReference would. -->
-  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NetWasm.UI.Contrib.Styles.props" />
-  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles.Sass\build\NetWasm.UI.Contrib.Styles.Sass.props" />
-  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NetWasm.UI.Contrib.Styles.targets" />
-  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles.Sass\build\NetWasm.UI.Contrib.Styles.Sass.targets" />
+  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NwUi.Contrib.Styles.props" />
+  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles.Sass\build\NwUi.Contrib.Styles.Sass.props" />
+  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NwUi.Contrib.Styles.targets" />
+  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles.Sass\build\NwUi.Contrib.Styles.Sass.targets" />
 </Project>

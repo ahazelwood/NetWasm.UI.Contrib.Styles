@@ -1,5 +1,5 @@
 <Project>
-  <!-- NetWasm.UI.Contrib.Styles: scoped component styles from Card.nwui.css / Card.nwui.scss side stylesheets.
+  <!-- NwUi.Contrib.Styles: scoped component styles from Card.nwui.css / Card.nwui.scss side stylesheets.
 
          NetWasmUIContribStyles=false                 turns it off
          NetWasmUIContribStylesScssLoadPaths          extra folders for SCSS @use and @import (';'-separated)

@@ -208,7 +208,7 @@ internal static class DartSass
         try
         {
             using var client = new HttpClient { Timeout = System.TimeSpan.FromMinutes(5) };
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("NetWasm.UI.Contrib.Styles.Sass");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("NwUi.Contrib.Styles.Sass");
             using var response = client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead).GetAwaiter().GetResult();
             if (!response.IsSuccessStatusCode)
             {

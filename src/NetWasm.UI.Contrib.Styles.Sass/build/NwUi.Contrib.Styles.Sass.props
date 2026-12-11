@@ -1,5 +1,5 @@
 <Project>
-  <!-- NetWasm.UI.Contrib.Styles.Sass: .nwui.scss side files compiled by Dart Sass (see docs/sass.md).
+  <!-- NwUi.Contrib.Styles.Sass: .nwui.scss side files compiled by Dart Sass (see docs/sass.md).
 
          NetWasmUIContribStylesSass=false              the built-in SCSS subset again
          NetWasmUIContribStylesSassExecutable          a Sass to run instead of downloading Dart Sass

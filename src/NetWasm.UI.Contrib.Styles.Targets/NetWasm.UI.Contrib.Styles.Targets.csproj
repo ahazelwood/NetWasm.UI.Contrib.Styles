@@ -6,10 +6,10 @@
     <TargetFramework>netstandard2.0</TargetFramework>
     <RootNamespace>NetWasm.UI.Contrib</RootNamespace>
     <AssemblyName>NetWasm.UI.Contrib.Styles.Targets</AssemblyName>
-    <PackageId>NetWasm.UI.Contrib.Styles.Targets</PackageId>
+    <PackageId>NwUi.Contrib.Styles.Targets</PackageId>
     <IsPackable>true</IsPackable>
-    <Description>Browser targets for NetWasm.UI.Contrib.Styles: the bundled component stylesheet is run through Lightning CSS, which lowers modern CSS (nesting, modern colours) for the browsers you list, adds vendor prefixes and minifies in Release. Opt-in; the Lightning CSS binary is downloaded on first use and checked against a pinned SHA-256. A community package, not part of NetWasm.UI.</Description>
-    <PackageTags>netwasm;netwasm-ui;webassembly;css;lightningcss;browserslist;scoped-css</PackageTags>
+    <Description>Browser targets for NwUi.Contrib.Styles: the bundled component stylesheet is run through Lightning CSS, which lowers modern CSS (nesting, modern colours) for the browsers you list, adds vendor prefixes and minifies in Release. Opt-in; the Lightning CSS binary is downloaded on first use and checked against a pinned SHA-256. A community package, not part of NetWasm.UI.</Description>
+    <PackageTags>netwasm;wasm;webassembly;ui;signals;reactive;spa;netwasm-ui;css;scoped-css;lightningcss;browserslist;autoprefixer;minify</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <DevelopmentDependency>true</DevelopmentDependency>
@@ -28,7 +28,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="$(OutputPath)$(AssemblyName).dll" Pack="true" PackagePath="tasks/netstandard2.0" Visible="false" />
-    <None Include="build\NetWasm.UI.Contrib.Styles.Targets.props;build\NetWasm.UI.Contrib.Styles.Targets.targets" Pack="true" PackagePath="build" />
+    <None Include="build\NwUi.Contrib.Styles.Targets.props;build\NwUi.Contrib.Styles.Targets.targets" Pack="true" PackagePath="build" />
     <None Include="README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 </Project>

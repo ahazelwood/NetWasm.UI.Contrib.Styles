@@ -12,11 +12,11 @@ public class SetupTests
 
     /// <summary>The pinned version, from the package's props.</summary>
     internal static string Version() =>
-        XDocument.Load(BuildFile("NetWasm.UI.Contrib.Styles.Sass.props")).Descendants("NetWasmUIContribStylesSassVersion").Single().Value;
+        XDocument.Load(BuildFile("NwUi.Contrib.Styles.Sass.props")).Descendants("NetWasmUIContribStylesSassVersion").Single().Value;
 
     /// <summary>The archive table, from the package's targets.</summary>
     internal static List<SassArchive> Archives() =>
-        XDocument.Load(BuildFile("NetWasm.UI.Contrib.Styles.Sass.targets")).Descendants("_NetWasmUIContribStylesSassArchive")
+        XDocument.Load(BuildFile("NwUi.Contrib.Styles.Sass.targets")).Descendants("_NetWasmUIContribStylesSassArchive")
             .Select(e => new SassArchive((string)e.Attribute("Include")!, (string)e.Attribute("File")!, (string)e.Attribute("Sha256")!))
             .ToList();
 
@@ -37,7 +37,7 @@ public class SetupTests
         }
 
         // The targets' comment names the same version.
-        Assert.Contains($"Dart Sass {version}'s", File.ReadAllText(BuildFile("NetWasm.UI.Contrib.Styles.Sass.targets")));
+        Assert.Contains($"Dart Sass {version}'s", File.ReadAllText(BuildFile("NwUi.Contrib.Styles.Sass.targets")));
     }
 
     [Fact]

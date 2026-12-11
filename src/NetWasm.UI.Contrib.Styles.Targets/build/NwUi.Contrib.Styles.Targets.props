@@ -1,5 +1,5 @@
 <Project>
-  <!-- NetWasm.UI.Contrib.Styles.Targets: the bundled component stylesheet is run through Lightning CSS.
+  <!-- NwUi.Contrib.Styles.Targets: the bundled component stylesheet is run through Lightning CSS.
 
          NetWasmUIContribStylesBrowsers               browserslist query (default: the browsers NwUi runs in)
          NetWasmUIContribStylesMinify                 true / false (default: true in Release)

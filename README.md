@@ -31,8 +31,12 @@ other's elements, a parent's rules don't reach into its children, and page style
 affected.
 
 ```xml
-<PackageReference Include="NetWasm.UI.Contrib.Styles" Version="0.1.0" PrivateAssets="all" />
+<PackageReference Include="NwUi.Contrib.Styles" Version="0.1.0" PrivateAssets="all" />
 ```
+
+The package ID is `NwUi.Contrib.Styles`, like NetWasm.UI's own `NwUi` packages: the `NetWasm.` prefix on nuget.org
+belongs to the NetWasm toolchain. The repository, assemblies, namespace (`NetWasm.UI.Contrib`) and MSBuild property
+names keep the NetWasm.UI name.
 
 It is a build-time package: it adds no runtime code. A component library references it the same way; the library's
 consumers don't need it, they get the library's compiled stylesheet.
@@ -82,13 +86,13 @@ error that names the feature (NWCS004), so nothing is silently different.
 Not supported: `@if`, `@each`, `@for`, `@while`, `@function`, `@extend` and placeholders, maps, arithmetic outside
 `calc()` (NWCS005), `sass:` modules and Sass-only functions such as `darken()`. For these, use the Sass package (below).
 
-## Full Sass: NetWasm.UI.Contrib.Styles.Sass
+## Full Sass: NwUi.Contrib.Styles.Sass
 
 For everything Sass can do, reference the opt-in sister package instead. `.nwui.scss` files are then compiled by
 [Dart Sass](https://sass-lang.com/dart-sass), then scoped exactly as above:
 
 ```xml
-<PackageReference Include="NetWasm.UI.Contrib.Styles.Sass" Version="0.1.0" PrivateAssets="all" />
+<PackageReference Include="NwUi.Contrib.Styles.Sass" Version="0.1.0" PrivateAssets="all" />
 ```
 
 It brings this package with it. Dart Sass's standalone build for the machine (about 4.5 MB, no Node) is downloaded at
@@ -123,12 +127,12 @@ diagnostics: [docs/sass.md](docs/sass.md). Without it, this package has no nativ
 
 The stylesheet is written as you write it: native nesting stays nested, `oklch()` stays `oklch()`. To lower modern
 syntax for the browsers your app supports, add vendor prefixes and minify in Release, reference the companion package
-[NetWasm.UI.Contrib.Styles.Targets](src/NetWasm.UI.Contrib.Styles.Targets/README.md) instead. It runs the bundled
+[NwUi.Contrib.Styles.Targets](src/NetWasm.UI.Contrib.Styles.Targets/README.md) instead. It runs the bundled
 stylesheet through [Lightning CSS](https://lightningcss.dev), downloaded on first use (no Node) and checked against a
 pinned SHA-256:
 
 ```xml
-<PackageReference Include="NetWasm.UI.Contrib.Styles.Targets" Version="0.1.0" PrivateAssets="all" />
+<PackageReference Include="NwUi.Contrib.Styles.Targets" Version="0.1.0" PrivateAssets="all" />
 <PropertyGroup>
   <NetWasmUIContribStylesBrowsers>chrome >= 100, firefox >= 100, safari >= 15</NetWasmUIContribStylesBrowsers>
 </PropertyGroup>
@@ -180,8 +184,8 @@ node tests/e2e/sass-e2e.mjs <path to playwright package> samples/SassSample/bin/
 `.github/workflows/release.yml` publishes both packages to NuGet when a `v*` tag is pushed, after every CI check passes on the
 tag, and creates a GitHub release with the package attached. NuGet uses Trusted Publishing, so no API key is
 stored: it needs a Trusted Publishing policy on nuget.org (owner `ahazelwood`, repository
-`NetWasm.UI.Contrib.Styles`, workflow `release.yml`) and the repository variable `NUGET_USER` (your nuget.org
-profile name).
+`NetWasm.UI.Contrib.Styles`, workflow `release.yml`, packages `NwUi.Contrib.Styles`, `NwUi.Contrib.Styles.Sass` and
+`NwUi.Contrib.Styles.Targets`) and the repository variable `NUGET_USER` (your nuget.org profile name).
 
 1. `VersionPrefix` in `Directory.Build.props` is the version being released (`0.2.0` for `v0.2.0` or
    `v0.2.0-preview.1`); the workflow refuses to publish otherwise.

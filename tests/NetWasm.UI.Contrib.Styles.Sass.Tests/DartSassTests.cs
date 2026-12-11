@@ -6,7 +6,7 @@ namespace NetWasm.UI.Contrib.Styles.Sass.Tests;
 
 /// <summary>
 /// The real Dart Sass: downloaded once (pinned version, SHA-256 checked) into a cache folder for the tests, then run by
-/// the CompileSass task, and its CSS bundled by NetWasm.UI.Contrib.Styles. Needs network access the first time.
+/// the CompileSass task, and its CSS bundled by NwUi.Contrib.Styles. Needs network access the first time.
 /// </summary>
 [Trait("Category", "DartSass")]
 public class DartSassTests

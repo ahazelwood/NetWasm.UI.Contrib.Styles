@@ -1,7 +1,7 @@
-# Browser targets: NetWasm.UI.Contrib.Styles.Targets
+# Browser targets: NwUi.Contrib.Styles.Targets
 
-`NetWasm.UI.Contrib.Styles` writes component styles as they are written: native CSS nesting stays nested, `oklch()`
-stays `oklch()`. That keeps the main package free of native tools, as NetWasm.UI asked. `NetWasm.UI.Contrib.Styles.Targets`
+`NwUi.Contrib.Styles` writes component styles as they are written: native CSS nesting stays nested, `oklch()`
+stays `oklch()`. That keeps the main package free of native tools, as NetWasm.UI asked. `NwUi.Contrib.Styles.Targets`
 is the separate, opt-in step for an app that wants more: when it is referenced, the bundled
 `<AssemblyName>.styles.css` goes through [Lightning CSS](https://lightningcss.dev), which
 
@@ -33,7 +33,7 @@ Artifactory or Verdaccio; the hash is still checked) and `NetWasmUIContribStyles
 which is not checked).
 
 The download is cached in this package's own folder in the NuGet packages folder,
-`~/.nuget/packages/netwasm.ui.contrib.styles.targets/<version>/lightningcss/1.33.0/<platform>/`, so it is once per
+`~/.nuget/packages/nwui.contrib.styles.targets/<version>/lightningcss/1.33.0/<platform>/`, so it is once per
 machine and package version, goes away with `dotnet nuget locals all --clear`, and is in CI's NuGet cache. If that
 folder can't be written (a read-only or shared packages folder), the project's `obj/lightningcss/` is used instead.
 
@@ -76,7 +76,7 @@ CI then runs the unit tests on Linux, Windows and macOS, each downloading and ch
 
 ### The extension point in the main package
 
-`build/NetWasm.UI.Contrib.Styles.targets` has one generic hook, `NetWasmUIContribStylesPostBundleTargets`, and two
+`build/NwUi.Contrib.Styles.targets` has one generic hook, `NetWasmUIContribStylesPostBundleTargets`, and two
 public file properties:
 
 - `NetWasmUIContribStylesBundleFile`: what `BundleStyles` writes;
@@ -169,10 +169,10 @@ date). A design-time build doesn't run it.
 ## Use
 
 ```xml
-<PackageReference Include="NetWasm.UI.Contrib.Styles.Targets" Version="0.1.0" PrivateAssets="all" />
+<PackageReference Include="NwUi.Contrib.Styles.Targets" Version="0.1.0" PrivateAssets="all" />
 ```
 
-It brings `NetWasm.UI.Contrib.Styles` with it (same version). Settings:
+It brings `NwUi.Contrib.Styles` with it (same version). Settings:
 
 | Property | Default | |
 |---|---|---|

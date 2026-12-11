@@ -8,7 +8,7 @@ namespace NetWasm.UI.Contrib;
 
 /// <summary>
 /// Writes a project's component stylesheet (<c>&lt;Assembly&gt;.styles.css</c>) from its side stylesheets, and the C#
-/// constants with the scoped class names. Run by build/NetWasm.UI.Contrib.Styles.targets; see the README.
+/// constants with the scoped class names. Run by build/NwUi.Contrib.Styles.targets; see the README.
 /// </summary>
 public sealed class BundleStyles : Task
 {
@@ -17,7 +17,7 @@ public sealed class BundleStyles : Task
 
     /// <summary>
     /// Side stylesheets: <c>X.nwui.css</c> and <c>X.nwui.scss</c>. With <c>CompiledCss</c> metadata (set by a package
-    /// such as NetWasm.UI.Contrib.Styles.Sass), that file is read as plain CSS in place of the side file.
+    /// such as NwUi.Contrib.Styles.Sass), that file is read as plain CSS in place of the side file.
     /// </summary>
     public ITaskItem[] SideFiles { get; set; } = System.Array.Empty<ITaskItem>();
 

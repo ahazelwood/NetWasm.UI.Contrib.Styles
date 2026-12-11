@@ -112,7 +112,7 @@ internal static class LightningCssInstaller
     public static byte[] HttpDownload(string url)
     {
         using var client = new HttpClient { Timeout = TimeSpan.FromMinutes(2) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("NetWasm.UI.Contrib.Styles.Targets");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("NwUi.Contrib.Styles.Targets");
         Exception? last = null;
         for (var attempt = 0; attempt < 3; attempt++)
         {

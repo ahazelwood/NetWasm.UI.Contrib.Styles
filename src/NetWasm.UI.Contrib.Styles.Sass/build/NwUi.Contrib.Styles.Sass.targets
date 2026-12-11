@@ -1,5 +1,5 @@
 <Project>
-  <!-- NetWasm.UI.Contrib.Styles.Sass. Before NetWasm.UI.Contrib.Styles bundles a project's side stylesheets, every
+  <!-- NwUi.Contrib.Styles.Sass. Before NwUi.Contrib.Styles bundles a project's side stylesheets, every
        .nwui.scss is compiled by Dart Sass to obj/nwui-sass/…, and named in its CompiledCss metadata: the bundler then
        reads that CSS in place of the SCSS, and renames its classes as usual. .nwui.css files are left alone.
 
@@ -12,9 +12,9 @@
     <_NetWasmUIContribStylesSassDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(BaseIntermediateOutputPath)', 'nwui-sass', '$(Configuration)', '$(TargetFramework)'))</_NetWasmUIContribStylesSassDir>
     <NetWasmUIContribStylesSassDownloadUrl Condition="'$(NetWasmUIContribStylesSassDownloadUrl)' == ''">https://github.com/sass/dart-sass/releases/download</NetWasmUIContribStylesSassDownloadUrl>
     <!-- Next to the package in the NuGet folder, else (no NuGet folder known) the user's local application data. -->
-    <NetWasmUIContribStylesSassCacheDirectory Condition="'$(NetWasmUIContribStylesSassCacheDirectory)' == '' and '$(NuGetPackageRoot)' != ''">$([MSBuild]::NormalizeDirectory('$(NuGetPackageRoot)', 'netwasm.ui.contrib.styles.sass', 'dart-sass'))</NetWasmUIContribStylesSassCacheDirectory>
-    <NetWasmUIContribStylesSassCacheDirectory Condition="'$(NetWasmUIContribStylesSassCacheDirectory)' == ''">$([MSBuild]::NormalizeDirectory($([System.Environment]::GetFolderPath(SpecialFolder.LocalApplicationData)), 'NetWasm.UI.Contrib.Styles.Sass', 'dart-sass'))</NetWasmUIContribStylesSassCacheDirectory>
-    <!-- The hand-over to NetWasm.UI.Contrib.Styles: its bundle runs this first. -->
+    <NetWasmUIContribStylesSassCacheDirectory Condition="'$(NetWasmUIContribStylesSassCacheDirectory)' == '' and '$(NuGetPackageRoot)' != ''">$([MSBuild]::NormalizeDirectory('$(NuGetPackageRoot)', 'nwui.contrib.styles.sass', 'dart-sass'))</NetWasmUIContribStylesSassCacheDirectory>
+    <NetWasmUIContribStylesSassCacheDirectory Condition="'$(NetWasmUIContribStylesSassCacheDirectory)' == ''">$([MSBuild]::NormalizeDirectory($([System.Environment]::GetFolderPath(SpecialFolder.LocalApplicationData)), 'NwUi.Contrib.Styles.Sass', 'dart-sass'))</NetWasmUIContribStylesSassCacheDirectory>
+    <!-- The hand-over to NwUi.Contrib.Styles: its bundle runs this first. -->
     <NetWasmUIContribStylesCompileDependsOn Condition="'$(NetWasmUIContribStylesSass)' != 'false'">$(NetWasmUIContribStylesCompileDependsOn);_NetWasmUIContribStylesSass</NetWasmUIContribStylesCompileDependsOn>
   </PropertyGroup>
 
@@ -77,10 +77,10 @@
     </ItemGroup>
   </Target>
 
-  <!-- Without NetWasm.UI.Contrib.Styles (or with one too old for the hand-over), nothing would run this package. -->
+  <!-- Without NwUi.Contrib.Styles (or with one too old for the hand-over), nothing would run this package. -->
   <Target Name="_NetWasmUIContribStylesSassCheck" BeforeTargets="CoreCompile"
           Condition="'$(NetWasmUIContribStylesSass)' != 'false' and '$(NetWasmUIContribStylesCompiledCss)' != 'true'">
     <Error Code="NWCS206"
-           Text="NetWasm.UI.Contrib.Styles.Sass needs NetWasm.UI.Contrib.Styles 0.1.0 or later, with its build files: reference it too, or update it." />
+           Text="NwUi.Contrib.Styles.Sass needs NwUi.Contrib.Styles 0.1.0 or later, with its build files: reference it too, or update it." />
   </Target>
 </Project>

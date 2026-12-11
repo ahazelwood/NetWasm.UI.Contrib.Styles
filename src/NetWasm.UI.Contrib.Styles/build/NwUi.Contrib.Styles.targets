@@ -1,5 +1,5 @@
 <Project>
-  <!-- NetWasm.UI.Contrib.Styles. A side stylesheet next to a component (Card.nwui.css, or Card.nwui.scss for the
+  <!-- NwUi.Contrib.Styles. A side stylesheet next to a component (Card.nwui.css, or Card.nwui.scss for the
        built-in SCSS subset) is compiled with its classes renamed for that component (.title becomes
        .title-k3x9a0qe), and the new names are generated as C# constants (CardCss.Title) for the component to use:
        <h2 class="@CardCss.Title">.
@@ -17,7 +17,7 @@
     <_NetWasmUIContribStylesCode>$(_NetWasmUIContribStylesDir)$(AssemblyName).styles.g.cs</_NetWasmUIContribStylesCode>
   </PropertyGroup>
 
-  <!-- Post-bundle steps, for a package that rewrites the bundled stylesheet (NetWasm.UI.Contrib.Styles.Targets). Such
+  <!-- Post-bundle steps, for a package that rewrites the bundled stylesheet (NwUi.Contrib.Styles.Targets). Such
        a package adds its target to NetWasmUIContribStylesPostBundleTargets in its .props; BundleStyles then writes
        NetWasmUIContribStylesBundleFile, and the step writes NetWasmUIContribStylesFile, the served stylesheet, from
        it. With none, the two are the same file and nothing else runs. -->
@@ -48,7 +48,7 @@
                      Asset="$(_NetWasmUIContribStylesCss)" Compile="$(_NetWasmUIContribStylesCode)" />
   </ItemGroup>
 
-  <!-- Extension point, for a package that compiles side files itself (NetWasm.UI.Contrib.Styles.Sass):
+  <!-- Extension point, for a package that compiles side files itself (NwUi.Contrib.Styles.Sass):
        targets in NetWasmUIContribStylesCompileDependsOn run first, and may give a side file CompiledCss metadata, the
        path of the CSS compiled from it, which is then bundled as plain CSS in place of the side file's own text. -->
   <Target Name="_NetWasmUIContribStylesInputs" DependsOnTargets="$(NetWasmUIContribStylesCompileDependsOn)">

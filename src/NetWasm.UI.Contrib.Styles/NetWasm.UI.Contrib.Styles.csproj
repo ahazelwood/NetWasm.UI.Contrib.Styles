@@ -5,10 +5,10 @@
     <TargetFramework>netstandard2.0</TargetFramework>
     <RootNamespace>NetWasm.UI.Contrib</RootNamespace>
     <AssemblyName>NetWasm.UI.Contrib.Styles</AssemblyName>
-    <PackageId>NetWasm.UI.Contrib.Styles</PackageId>
+    <PackageId>NwUi.Contrib.Styles</PackageId>
     <IsPackable>true</IsPackable>
     <Description>Scoped component styles for NetWasm.UI: Card.nwui.css and Card.nwui.scss next to a component, its classes renamed so they only match that component, and C# constants with the new names. A built-in SCSS subset; a managed MSBuild task, no native tools. A community package, not part of NetWasm.UI.</Description>
-    <PackageTags>netwasm;netwasm-ui;webassembly;css;scss;scoped-css</PackageTags>
+    <PackageTags>netwasm;wasm;webassembly;ui;signals;reactive;spa;netwasm-ui;css;scss;scoped-css</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <!-- A build-time package: the task goes under tasks/, not lib/, and nothing flows to the project's consumers
          (a library packs its compiled stylesheet as an asset). -->
@@ -27,7 +27,7 @@
   <ItemGroup>
     <None Include="$(OutputPath)$(AssemblyName).dll" Pack="true" PackagePath="tasks/netstandard2.0" Visible="false" />
     <!-- NuGet imports build/<PackageId>.props and .targets. -->
-    <None Include="build\NetWasm.UI.Contrib.Styles.props;build\NetWasm.UI.Contrib.Styles.targets" Pack="true" PackagePath="build" />
+    <None Include="build\NwUi.Contrib.Styles.props;build\NwUi.Contrib.Styles.targets" Pack="true" PackagePath="build" />
     <None Include="..\..\README.md" Pack="true" PackagePath="\" Visible="false" />
   </ItemGroup>
 </Project>

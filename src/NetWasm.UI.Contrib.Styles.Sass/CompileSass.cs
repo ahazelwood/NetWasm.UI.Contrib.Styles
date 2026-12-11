@@ -9,7 +9,7 @@ namespace NetWasm.UI.Contrib;
 
 /// <summary>
 /// Compiles <c>.nwui.scss</c> side files with Dart Sass, each to the file its <c>CompiledCss</c> metadata names, for
-/// NetWasm.UI.Contrib.Styles to bundle in place of the side file. Run by build/NetWasm.UI.Contrib.Styles.Sass.targets;
+/// NwUi.Contrib.Styles to bundle in place of the side file. Run by build/NwUi.Contrib.Styles.Sass.targets;
 /// see docs/sass.md.
 /// </summary>
 public sealed class CompileSass : Task

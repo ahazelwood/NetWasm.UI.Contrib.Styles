@@ -1,5 +1,5 @@
 <Project>
-  <!-- NetWasm.UI.Contrib.Styles.Targets. NetWasm.UI.Contrib.Styles bundles a project's component styles into
+  <!-- NwUi.Contrib.Styles.Targets. NwUi.Contrib.Styles bundles a project's component styles into
        NetWasmUIContribStylesBundleFile; this step runs it through Lightning CSS and writes the served stylesheet,
        NetWasmUIContribStylesFile, before NwUi collects it. See docs/browser-targets.md. -->
 
@@ -28,11 +28,11 @@
   <UsingTask TaskName="NetWasm.UI.Contrib.LightningCss" AssemblyFile="$(_NetWasmUIContribStylesTargetsTask)" TaskFactory="TaskHostFactory"
              Condition="'$(_NetWasmUIContribStylesTargetsInPackage)' != 'true'" />
 
-  <!-- An older NetWasm.UI.Contrib.Styles, without the post-bundle step, would never run this package's step. -->
+  <!-- An older NwUi.Contrib.Styles, without the post-bundle step, would never run this package's step. -->
   <Target Name="_NetWasmUIContribStylesTargetsCheck" BeforeTargets="CoreCompile"
           Condition="'@(NetWasmUIContribStylesSideFile)' != '' and '$(NetWasmUIContribStylesBundleFile)' == ''">
     <Error Code="NWCS106" File="$(MSBuildProjectFullPath)"
-           Text="NetWasm.UI.Contrib.Styles.Targets needs NetWasm.UI.Contrib.Styles with the post-bundle step: reference the same version of both." />
+           Text="NwUi.Contrib.Styles.Targets needs NwUi.Contrib.Styles with the post-bundle step: reference the same version of both." />
   </Target>
 
   <!-- The settings, in a file that changes only when they do, so changing one reruns the step. -->

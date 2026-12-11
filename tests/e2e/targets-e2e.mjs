@@ -1,4 +1,4 @@
-// Checks the published StylesTargetsSample (NetWasm.UI.Contrib.Styles.Targets) in Chromium, Firefox and WebKit: the
+// Checks the published StylesTargetsSample (NwUi.Contrib.Styles.Targets) in Chromium, Firefox and WebKit: the
 // served stylesheet was lowered by Lightning CSS for the sample's old browsers (no nesting, no oklch()-only or
 // color-mix() values, no media query ranges, -webkit-user-select added, minified), and today's engines still render
 // it as written.
