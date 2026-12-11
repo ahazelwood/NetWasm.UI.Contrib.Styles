@@ -115,8 +115,9 @@ it, and are made full again for the diagnostics.
 | `NetWasmUIContribStylesSassCacheDirectory` | NuGet packages folder | Where Dart Sass is unpacked. |
 | `NetWasmUIContribStylesScssLoadPaths` | | (main package) folders for `@use` and `@import`. |
 
-## The sample
+## The examples
 
-`samples/SassSample` uses what the built-in subset rejects: a map of colours with `@each` and `sass:map`, an
-`@function` with arithmetic, `@if`/`@else`, `@for`, `sass:math` and `sass:color`. `tests/e2e/sass-e2e.mjs` checks its
-computed styles in Chromium, Firefox and WebKit.
+`samples/SassSample` uses what the built-in subset rejects: a map of colours with `@each`, an `@function` with
+`@if`/`@else`, `@extend` of a placeholder, `@for`, `sass:math` and `sass:color`, and a partial in a load path. Each of
+its pages shows a demo from `Demos/` next to its files. `tests/e2e/sass-e2e.mjs` checks every page in Chromium,
+Firefox and WebKit.

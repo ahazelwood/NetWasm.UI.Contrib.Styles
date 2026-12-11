@@ -3,11 +3,11 @@
 @use "sass:color";
 @use "tokens";
 
-$colors: (primary: #0060a0, warning: #f0c000, danger: #b00020);
+$colors: (primary: #4f35c9, warning: #ffcb6b, danger: #d4335a);
 
 // Dark text on a light background, white on a dark one.
 @function text-on($background) {
-  @if color.channel($background, "lightness", $space: hsl) > 40% {
+  @if color.channel($background, "lightness", $space: hsl) > 60% {
     @return #111;
   } @else {
     @return #fff;
@@ -17,11 +17,14 @@ $colors: (primary: #0060a0, warning: #f0c000, danger: #b00020);
 %button {
   border: 0;
   border-radius: tokens.$radius * 2;
-  padding: tokens.rem(12px);
+  padding: tokens.rem(12px) tokens.rem(20px);
+  font: 600 1rem system-ui, sans-serif;
+  cursor: pointer;
 }
 
 .palette {
   display: flex;
+  flex-wrap: wrap;
   gap: tokens.rem(8px);
 }
 
@@ -30,5 +33,7 @@ $colors: (primary: #0060a0, warning: #f0c000, danger: #b00020);
     @extend %button;
     background: $color;
     color: text-on($color);
+
+    &:hover { background: color.adjust($color, $lightness: -8%); }
   }
 }

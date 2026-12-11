@@ -2,13 +2,23 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>NwUi.Contrib.Styles.Targets sample</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; color: rgb(34, 34, 34); }
-  </style>
+  <!-- "/" for local development; a deployment under a sub-path rewrites it. Every URL below is relative to it. -->
+  <base href="/" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NwUi.Contrib.Styles.Targets – component styles lowered for your browsers</title>
+  <meta name="description" content="Examples for NwUi.Contrib.Styles.Targets: NetWasm.UI component styles lowered for older browsers by Lightning CSS. Each page shows a live demo next to its files." />
+  <meta name="theme-color" content="#0b0b14" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="site.css" />
+  <link rel="modulepreload" href="app.mjs" />
 </head>
 <body>
+  <div class="boot" aria-hidden="true">
+    <div class="boot-mark">N</div>
+    <p>Loading C#…</p>
+  </div>
+  <noscript><p class="noscript">These examples are a NetWasm.UI app: C# compiled to WebAssembly. Enable JavaScript to see them, or read the <a href="https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles">README on GitHub</a>.</p></noscript>
   <div id="app"></div>
-  <script type="module" src="/app.mjs"></script>
+  <script type="module" src="app.mjs"></script>
 </body>
 </html>

@@ -1,0 +1,11 @@
+@* The constants are plain strings: the class names in the stylesheet the build wrote. *@
+<table class="@OutputDemoCss.Names">
+    <thead><tr><th>Constant</th><th>Value</th></tr></thead>
+    <tbody>
+        <tr><td>CardCss.Card</td><td>@CardCss.Card</td></tr>
+        <tr><td>CardCss.Label</td><td>@CardCss.Label</td></tr>
+        <tr><td>BadgeCss.Label</td><td>@BadgeCss.Label</td></tr>
+        <tr><td>AlertCss.AlertTitle</td><td>@AlertCss.AlertTitle</td></tr>
+        <tr><td>FaqCss.IsOpen</td><td>@FaqCss.IsOpen</td></tr>
+    </tbody>
+</table>

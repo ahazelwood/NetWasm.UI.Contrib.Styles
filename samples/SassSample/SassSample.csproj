@@ -1,5 +1,6 @@
 <Project Sdk="NetWasm.Sdk">
-  <!-- Component styles that need full Sass: NwUi.Contrib.Styles.Sass compiles the .nwui.scss files with Dart Sass. -->
+  <!-- The examples of NwUi.Contrib.Styles.Sass: component styles that need full Sass, compiled by Dart Sass. One page per
+       demo in Demos/, in the shell of ../Shared. The browser test (tests/e2e/sass-e2e.mjs) checks every page. -->
   <PropertyGroup>
     <TargetFramework>net10.0-netwasm</TargetFramework>
     <OutputType>JsModule</OutputType>
@@ -28,4 +29,5 @@
   <Import Project="..\..\src\NetWasm.UI.Contrib.Styles.Sass\build\NwUi.Contrib.Styles.Sass.props" />
   <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NwUi.Contrib.Styles.targets" />
   <Import Project="..\..\src\NetWasm.UI.Contrib.Styles.Sass\build\NwUi.Contrib.Styles.Sass.targets" />
+  <Import Project="..\Shared\Shared.props" />
 </Project>

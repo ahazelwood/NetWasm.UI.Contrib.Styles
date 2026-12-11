@@ -1,6 +1,7 @@
 <Project Sdk="NetWasm.Sdk">
-  <!-- The StylesSample idea with NwUi.Contrib.Styles.Targets: Card.nwui.css is written with native nesting and
-       modern colours, and the browsers below are old enough that Lightning CSS lowers them. -->
+  <!-- The examples of NwUi.Contrib.Styles.Targets, in the shell of ../Shared: Demos/Card.nwui.css is written with native
+       nesting and modern colours, and the browsers below are old enough that Lightning CSS lowers them. The browser
+       test (tests/e2e/targets-e2e.mjs) checks the page and the served stylesheet. -->
   <PropertyGroup>
     <TargetFramework>net10.0-netwasm</TargetFramework>
     <OutputType>JsModule</OutputType>
@@ -32,4 +33,5 @@
   <Import Project="..\..\src\NetWasm.UI.Contrib.Styles.Targets\build\NwUi.Contrib.Styles.Targets.props" />
   <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NwUi.Contrib.Styles.targets" />
   <Import Project="..\..\src\NetWasm.UI.Contrib.Styles.Targets\build\NwUi.Contrib.Styles.Targets.targets" />
+  <Import Project="..\Shared\Shared.props" />
 </Project>

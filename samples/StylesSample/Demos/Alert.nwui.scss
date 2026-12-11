@@ -1,0 +1,23 @@
+// A partial, variables, a mixin, &-suffix nesting and rgba() of a variable.
+@use "tokens" as *;
+
+@mixin tone($color) {
+    border-left-color: $color;
+    background: rgba($color, 0.12);
+
+    .alert-title { color: $color; }
+}
+
+.alert {
+    margin-bottom: $space;
+    padding: $space;
+    border-left: 4px solid transparent;
+    border-radius: $radius;
+
+    &-title { display: block; margin-bottom: .2rem; }
+    &-text { margin: 0; color: $muted; }
+
+    &-info { @include tone($violet); }
+    &-success { @include tone($teal); }
+    &-warning { @include tone($amber); }
+}

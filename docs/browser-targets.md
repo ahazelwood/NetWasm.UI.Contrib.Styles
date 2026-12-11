@@ -189,8 +189,9 @@ It brings `NwUi.Contrib.Styles` with it (same version). Settings:
   props and targets.
 - `tests/NetWasm.UI.Contrib.Styles.Targets.Tests`: unit tests, and tests that run the real, pinned Lightning CSS on
   bundles (nesting, colours, prefixes, minifying, errors).
-- `samples/StylesTargetsSample`: a component with nesting, `oklch()`, `color-mix()`, a media query range and
-  `user-select`, built for `chrome 100, firefox 100, safari 15`.
+- `samples/StylesTargetsSample`: the examples, with a component (`Demos/Card.nwui.css`) that uses nesting, `oklch()`,
+  `color-mix()`, a media query range and `user-select`, built for `chrome 100, firefox 100, safari 15`. Its page shows
+  the written stylesheet next to the served, lowered one.
 - `tests/e2e/targets-e2e.mjs`: checks the served stylesheet was lowered and renders as written in Chromium, Firefox
   and WebKit.
 

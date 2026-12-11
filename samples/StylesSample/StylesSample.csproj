@@ -1,4 +1,6 @@
 <Project Sdk="NetWasm.Sdk">
+  <!-- The examples of NwUi.Contrib.Styles: one page per demo in Demos/, each next to its real files, in the shell of
+       ../Shared (laid out like NetWasm.UI's own site). The browser test (tests/e2e/styles-e2e.mjs) checks every page. -->
   <PropertyGroup>
     <TargetFramework>net10.0-netwasm</TargetFramework>
     <OutputType>JsModule</OutputType>
@@ -20,4 +22,5 @@
   <!-- A ProjectReference doesn't import the package's build files, as a PackageReference would. -->
   <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NwUi.Contrib.Styles.props" />
   <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NwUi.Contrib.Styles.targets" />
+  <Import Project="..\Shared\Shared.props" />
 </Project>

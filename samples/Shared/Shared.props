@@ -1,0 +1,31 @@
+<Project>
+  <!-- The examples' shell, shared by StylesSample, SassSample and StylesTargetsSample: imported at the end of each
+       app's project file. The demos themselves are in each app's Demos folder. -->
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)**\*.cs" Exclude="$(MSBuildThisFileDirectory)bin\**;$(MSBuildThisFileDirectory)obj\**"
+             Link="Shared\%(RecursiveDir)%(Filename)%(Extension)" />
+    <NetWasmJavaScriptModule Include="$(MSBuildThisFileDirectory)site.interop.mjs" Module="site.interop" />
+    <Content Include="$(MSBuildThisFileDirectory)site.css;$(MSBuildThisFileDirectory)favicon.svg" Link="%(Filename)%(Extension)"
+             CopyToPublishDirectory="PreserveNewest" />
+    <!-- Each example page fetches and shows the real files of its demo... -->
+    <Content Include="Demos\**\*.nwui;Demos\**\*.css;Demos\**\*.scss;Demos\**\*.cs"
+             Link="source\%(RecursiveDir)%(Filename)%(Extension).txt" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="styles\**\*.scss" Link="source\styles\%(RecursiveDir)%(Filename)%(Extension).txt" CopyToPublishDirectory="PreserveNewest" />
+    <!-- ...and the class constants the package generated for them. -->
+    <Content Include="$(_NetWasmUIContribStylesCode)" Link="source\$(AssemblyName).styles.g.cs.txt" CopyToPublishDirectory="PreserveNewest"
+             Condition="'$(_NetWasmUIContribStylesCode)' != ''" />
+  </ItemGroup>
+
+  <!-- SiteInfo.Version follows the package version (Directory.Build.props). -->
+  <Target Name="WriteSiteInfo" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <SiteInfoFile>$(IntermediateOutputPath)SiteInfo.g.cs</SiteInfoFile>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(SiteInfoFile)" Overwrite="true" WriteOnlyWhenDifferent="true"
+                      Lines="namespace Examples%3B internal static class SiteInfo { public const string Version = &quot;$(VersionPrefix)&quot;%3B }" />
+    <ItemGroup>
+      <Compile Include="$(SiteInfoFile)" />
+      <FileWrites Include="$(SiteInfoFile)" />
+    </ItemGroup>
+  </Target>
+</Project>

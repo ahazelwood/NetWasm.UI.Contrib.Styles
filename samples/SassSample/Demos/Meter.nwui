@@ -1,0 +1,6 @@
+@* Three levels, from classes made by @for in Meter.nwui.scss. *@
+<div class="@MeterCss.Meter">
+    <div class="@MeterCss.Level1"></div>
+    <div class="@MeterCss.Level2"></div>
+    <div class="@MeterCss.Level3"></div>
+</div>

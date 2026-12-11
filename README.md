@@ -169,14 +169,17 @@ These need NetWasm.UI itself, proposed there as a small, generic hook
 - `src/NetWasm.UI.Contrib.Styles`: the package (the `BundleStyles` task, CSS parser, class renaming, SCSS subset, build
   props and targets).
 - `tests/NetWasm.UI.Contrib.Styles.Tests`: unit tests.
-- `samples/StylesSample`: an app with three styled components, used by the browser test.
-- `tests/e2e`: a Playwright script that checks the computed styles in Chromium, Firefox and WebKit.
+- `samples/StylesSample`, `samples/SassSample`, `samples/StylesTargetsSample`: the examples, one app per package (the
+  Sass and Targets packages change the whole app's build). Each page shows a live demo from the app's `Demos` folder
+  next to its real files, in the shell of `samples/Shared`, laid out like NetWasm.UI's own site.
+- `tests/e2e`: Playwright scripts that check every example page in Chromium, Firefox and WebKit: the computed styles,
+  the files shown, the page titles, and the layout at 375px.
 - `src/NetWasm.UI.Contrib.Styles.Targets`, `tests/NetWasm.UI.Contrib.Styles.Targets.Tests`,
-  `samples/StylesTargetsSample` and `tests/e2e/targets-e2e.mjs`: the browser targets package, its tests, sample and
+  `samples/StylesTargetsSample` and `tests/e2e/targets-e2e.mjs`: the browser targets package, its tests, examples and
   browser test (see [docs/browser-targets.md](docs/browser-targets.md)).
 - `src/NetWasm.UI.Contrib.Styles.Sass`, `tests/NetWasm.UI.Contrib.Styles.Sass.Tests`, `samples/SassSample` and
-  `tests/e2e/sass-e2e.mjs`: the Sass package, its tests (some download and run Dart Sass), and an app whose styles need
-  full Sass.
+  `tests/e2e/sass-e2e.mjs`: the Sass package, its tests (some download and run Dart Sass), and examples whose styles
+  need full Sass.
 - `tools/coverage.mjs`: the coverage check.
 
 Every change comes with tests, and CI fails if coverage drops below the minimums in `coverage.json`

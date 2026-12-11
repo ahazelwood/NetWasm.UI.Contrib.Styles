@@ -45,7 +45,7 @@ jobs:
         run: |
           dotnet publish samples/StylesSample -c Release
           # The short served path (the browser test also passes with the longer fallback path).
-          grep -q 'href="/_content/StylesSample/StylesSample.styles.css"' samples/StylesSample/bin/Release/net10.0-netwasm/publish/index.html \
+          grep -q 'href="_content/StylesSample/StylesSample.styles.css"' samples/StylesSample/bin/Release/net10.0-netwasm/publish/index.html \
             || { echo "::error::The stylesheet isn't linked at its short path"; exit 1; }
 
       - name: Dev-server asset sources (side files and SCSS partials)
@@ -203,8 +203,8 @@ jobs:
         run: |
           dotnet publish samples/StylesSample -c Release -p:NwUiVersion=$NWUI -o "$RUNNER_TEMP/short"
           dotnet publish samples/StylesSample -c Release -p:NwUiVersion=$NWUI -p:_NetWasmUIContribStylesShortPath=false -o "$RUNNER_TEMP/long"
-          grep -q 'href="/_content/StylesSample/StylesSample.styles.css"' "$RUNNER_TEMP/short/index.html"
-          grep -q 'href="/_content/StylesSample/obj/nwui-styles/' "$RUNNER_TEMP/long/index.html"
+          grep -q 'href="_content/StylesSample/StylesSample.styles.css"' "$RUNNER_TEMP/short/index.html"
+          grep -q 'href="_content/StylesSample/obj/nwui-styles/' "$RUNNER_TEMP/long/index.html"
 
       - uses: actions/setup-node@v7
         with:

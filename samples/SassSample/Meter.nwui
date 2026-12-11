@@ -1,6 +1,0 @@
-@* Styled by Meter.nwui.scss: classes made by @for. *@
-<div class="@MeterCss.Meter">
-    <div id="level-1" class="@MeterCss.Level1"></div>
-    <div id="level-2" class="@MeterCss.Level2"></div>
-    <div id="level-3" class="@MeterCss.Level3"></div>
-</div>

@@ -1,83 +1,60 @@
-// Checks the published Sass sample (samples/SassSample) in Chromium, Firefox and WebKit: what Dart Sass compiled
-// (a map with @each, an @function with @if, @extend, @for, sass:math, a load-path partial) is scoped and applied,
-// and the stylesheet is linked once.
+// Checks the published examples of the Sass package (samples/SassSample) in Chromium, Firefox and WebKit: what Dart
+// Sass compiled (a map with @each, an @function with @if, @extend, @for, sass:math and sass:color, a load-path
+// partial) is scoped and applied, and each page shows its demo's real files.
 //
 //   node tests/e2e/sass-e2e.mjs <path to the playwright package> samples/SassSample/bin/Release/net10.0-netwasm/publish [engine]
 //
 // Without an engine it runs all three.
 import { createRequire } from "node:module";
-import { readFileSync, existsSync } from "node:fs";
-import { join, extname } from "node:path";
+import { serve, open, pageChecks, watchErrors, report } from "./site.mjs";
 
 const require = createRequire(import.meta.url);
 const pw = require(process.argv[2] ?? "playwright");
 const dir = process.argv[3] ?? "samples/SassSample/bin/Release/net10.0-netwasm/publish";
 const engines = process.argv[4] ? [process.argv[4]] : ["chromium", "firefox", "webkit"];
-const TYPES = { ".html": "text/html", ".mjs": "text/javascript", ".js": "text/javascript", ".wasm": "application/wasm", ".json": "application/json", ".css": "text/css" };
-const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'";
+const SHEET = "SassSample.styles.css";
+const PKG = "NwUi.Contrib.Styles.Sass";
 
-const expected = {
-  primaryBackground: "rgb(0, 96, 160)",   // @each over the $colors map
-  primaryColor: "rgb(255, 255, 255)",     // text-on(): the @else branch, for a dark background
-  warningBackground: "rgb(240, 192, 0)",
-  warningColor: "rgb(17, 17, 17)",        // text-on(): the @if branch, for a light one
-  dangerBackground: "rgb(176, 0, 32)",
-  dangerColor: "rgb(255, 255, 255)",
-  padding: "12px",                        // @extend %button; tokens.rem(12px) from the load path
-  radius: "8px",                          // tokens.$radius * 2
-  gap: "8px",                             // .palette { gap: tokens.rem(8px) }
-  level1: "50px",                         // @for, math.percentage(math.div(1, 4)) of 200px
-  level2: "100px",
-  level3: "150px",
-  meterMargin: "20px",                    // math.div($width, 10)
-  scoped: true,                           // .btn-primary renamed: btn-primary-<8 characters>
-  links: 1,
-};
+const css = (page, selector, prop) => page.$eval(selector, (e, p) => getComputedStyle(e)[p], prop);
 
 let failures = 0;
 for (const engine of engines) {
   const browser = await pw[engine].launch();
-  const page = await browser.newPage();
-  const errors = [];
-  page.on("pageerror", e => errors.push("pageerror: " + String(e.message).slice(0, 150)));
-  page.on("console", m => { if (m.type() === "error") errors.push(m.text().slice(0, 150)); });
-  await page.route("http://app.test/**", r => {
-    let p = new URL(r.request().url()).pathname;
-    if (p.endsWith("/")) p += "index.html";
-    const f = join(dir, p);
-    if (!existsSync(f)) return r.fulfill({ status: 404 });
-    return r.fulfill({ status: 200, contentType: TYPES[extname(f)] ?? "application/octet-stream", body: readFileSync(f), headers: { "content-security-policy": CSP } });
-  });
-  await page.goto("http://app.test/");
-  await page.waitForSelector("#level-3");
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const errors = watchErrors(page);
+  await serve(page, dir);
+  const checks = {};
+  const expect = (name, actual, expected) => { checks[name] = actual === expected ? true : { expected, actual }; };
 
-  const actual = await page.evaluate(() => {
-    const el = id => document.getElementById(id);
-    const css = (e, prop) => getComputedStyle(e)[prop];
-    return {
-      primaryBackground: css(el("primary"), "backgroundColor"),
-      primaryColor: css(el("primary"), "color"),
-      warningBackground: css(el("warning"), "backgroundColor"),
-      warningColor: css(el("warning"), "color"),
-      dangerBackground: css(el("danger"), "backgroundColor"),
-      dangerColor: css(el("danger"), "color"),
-      padding: css(el("primary"), "paddingTop"),
-      radius: css(el("danger"), "borderTopLeftRadius"),
-      gap: css(el("primary").parentElement, "columnGap"),
-      level1: css(el("level-1"), "width"),
-      level2: css(el("level-2"), "width"),
-      level3: css(el("level-3"), "width"),
-      meterMargin: css(el("level-1").parentElement, "marginTop"),
-      scoped: /^btn-primary-[0-9a-z]{8}$/.test(el("primary").className),
-      links: document.querySelectorAll('link[rel="stylesheet"][href$="SassSample.styles.css"]').length,
-    };
-  });
+  await open(page, "");
+  Object.assign(checks, await pageChecks(page, "", `${PKG} – full Sass for NetWasm.UI component styles`, SHEET, ["Install", "The app's project file"]));
+  expect("overview: cards", await page.$$eval(".example-card", e => e.length), 4);
 
-  const wrong = Object.keys(expected).filter(k => actual[k] !== expected[k]);
-  console.log(`${engine.padEnd(8)} ${browser.version().padEnd(16)} ${wrong.length ? "FAIL" : "ok"} (${Object.keys(expected).length - wrong.length}/${Object.keys(expected).length})`);
-  for (const k of wrong) console.log(`   ${k}: expected ${expected[k]}, got ${actual[k]}`);
-  if (errors.length) console.log("   errors:", [...new Set(errors)].join(" || "));
-  failures += wrong.length + errors.length;
+  // Maps and functions: @each over $colors, text-on() with @if, %button with @extend, tokens from the load path.
+  await open(page, "palette");
+  Object.assign(checks, await pageChecks(page, "palette", `Maps and functions example – ${PKG}`, SHEET, ["Palette.nwui", "Palette.nwui.scss", "styles/_tokens.scss"]));
+  const button = n => `.live button:nth-child(${n})`;
+  expect("palette: @each primary", await css(page, button(1), "backgroundColor"), "rgb(79, 53, 201)");
+  expect("palette: text-on() @else (dark background)", await css(page, button(1), "color"), "rgb(255, 255, 255)");
+  expect("palette: @each warning", await css(page, button(2), "backgroundColor"), "rgb(255, 203, 107)");
+  expect("palette: text-on() @if (light background)", await css(page, button(2), "color"), "rgb(17, 17, 17)");
+  expect("palette: @each danger", await css(page, button(3), "backgroundColor"), "rgb(212, 51, 90)");
+  expect("palette: @extend %button, tokens.rem(12px)", await css(page, button(3), "paddingTop"), "12px");
+  expect("palette: tokens.$radius * 2", await css(page, button(3), "borderTopLeftRadius"), "8px");
+  expect("palette: gap tokens.rem(8px)", await css(page, '.live [class^="palette-"]', "columnGap"), "8px");
+  expect("palette: renamed", await page.$eval(button(1), e => /^btn-primary-[0-9a-z]{8}$/.test(e.className)), true);
+
+  // Loops and math: @for makes .level-1 to .level-3, a quarter to three quarters of the meter's content box.
+  await open(page, "meter");
+  Object.assign(checks, await pageChecks(page, "meter", `Loops and math example – ${PKG}`, SHEET, ["Meter.nwui", "Meter.nwui.scss"]));
+  const level = n => `.live [class^="meter-"] > div:nth-child(${n})`;
+  expect("meter: math.div($width, 24) padding", await css(page, '.live [class^="meter-"]', "paddingTop"), "10px");
+  expect("meter: level-1, 25% of 220px", await css(page, level(1), "width"), "55px");
+  expect("meter: level-2", await css(page, level(2), "width"), "110px");
+  expect("meter: level-3", await css(page, level(3), "width"), "165px");
+  expect("meter: color.mix() differs per level", await css(page, level(1), "backgroundColor") !== await css(page, level(3), "backgroundColor"), true);
+
+  failures += report(engine, browser.version(), checks, errors);
   await browser.close();
 }
 

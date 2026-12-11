@@ -1,6 +1,0 @@
-@* Styles that need full Sass, compiled by Dart Sass through NwUi.Contrib.Styles.Sass. *@
-<main>
-    <h1>NwUi.Contrib.Styles.Sass</h1>
-    <Palette />
-    <Meter />
-</main>

@@ -1,0 +1,28 @@
+/* Plain CSS with native nesting: kept as it is, with the classes renamed. */
+.faq { display: grid; gap: .5rem; }
+
+.item {
+    border: 1px solid #2a2a42;
+    border-radius: 12px;
+    background: #161626;
+    transition: border-color .15s;
+
+    &.is-open { border-color: #7c5cff; background: #1d1d31; }
+}
+
+.question {
+    width: 100%;
+    padding: .8rem 1rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 600 .95rem system-ui, sans-serif;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover { color: #2fd5c5; }
+
+    .is-open & { color: #b9a8ff; }
+}
+
+.answer { margin: 0; padding: 0 1rem .9rem; color: #9a9ab5; }
