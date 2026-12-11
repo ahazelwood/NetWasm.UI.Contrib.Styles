@@ -9,7 +9,8 @@ Key facts for code generation:
 - Every rule must name one of the component's classes (`.card h2`, not `h2`: NWCS009). Use `:global(...)` for page-wide conditions, such as `:global([data-theme="light"]) .card`.
 - A parent's rules don't reach into a child component. No `<style>` in `.nwui` files and no `<link>` to add: NwUi.Browser links `<AssemblyName>.styles.css` when the app is published.
 - The built-in SCSS is a subset: variables, nesting with `&-suffix`, mixins with `@content`, `@use` partials, `rgba()` and `mix()`. No `@if`, `@each`, `@function`, maps or arithmetic outside `calc()`: reference `NwUi.Contrib.Styles.Sass` for those.
-- Errors are NWCS001 to NWCS011 (main), NWCS101 to NWCS106 (Targets), NWCS201 to NWCS206 (Sass), at the side file's line and column.
+- With an NwUi whose templates have hooks for packages (not NwUi 0.20 or 0.21), `<style scoped>` beside the root element of a `.nwui` file scopes rules to the component's own elements by an attribute (plain class names in the markup, `:deep()` for children); `<style module>` works like a side file; a plain `<style>` is page-wide. Without the hooks, use side files.
+- Errors are NWCS001 to NWCS012 (main), NWCS101 to NWCS106 (Targets), NWCS201 to NWCS206 (Sass), at the side file's line and column.
 - All docs in one file: [llms-full.txt](https://ahazelwood.github.io/NetWasm.UI.Contrib.Styles/llms-full.txt). An agent skill: [skills/nwui-contrib-styles/SKILL.md](https://raw.githubusercontent.com/ahazelwood/NetWasm.UI.Contrib.Styles/main/skills/nwui-contrib-styles/SKILL.md). NetWasm.UI itself: [llms.txt](https://matengo.github.io/NetWasm.UI/llms.txt).
 
 ## Docs

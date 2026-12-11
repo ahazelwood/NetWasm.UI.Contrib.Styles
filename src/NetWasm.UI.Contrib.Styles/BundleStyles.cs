@@ -43,6 +43,12 @@ public sealed class BundleStyles : Task
     [Required]
     public string OutputFile { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Read the templates' top-level <c>&lt;style&gt;</c> blocks too: true with a NetWasm.UI whose template compiler
+    /// leaves them to this package (the targets check <c>NetWasmUIHooksVersion</c>).
+    /// </summary>
+    public bool StyleBlocks { get; set; }
+
     /// <summary>The stylesheet, when one was written.</summary>
     [Output]
     public ITaskItem? StyleSheet { get; set; }
@@ -94,7 +100,8 @@ public sealed class BundleStyles : Task
             RootNamespace,
             loadPaths,
             static path => File.Exists(path) ? File.ReadAllText(path) : null,
-            compiled);
+            compiled,
+            StyleBlocks);
 
         foreach (var d in result.Diagnostics)
         {

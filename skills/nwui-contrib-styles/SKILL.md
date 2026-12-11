@@ -1,6 +1,6 @@
 ---
 name: nwui-contrib-styles
-description: Style NetWasm.UI components with scoped CSS or SCSS side stylesheets (Card.nwui.css next to Card.nwui), using the NwUi.Contrib.Styles package and its opt-in sister packages NwUi.Contrib.Styles.Sass (full Sass) and NwUi.Contrib.Styles.Targets (lowering for older browsers). Use when a NetWasm.UI component needs its own styles, when a project references NwUi.Contrib.Styles*, when you see *.nwui.css or *.nwui.scss files, or when code uses generated constants such as CardCss.Title.
+description: Style NetWasm.UI components with scoped CSS or SCSS side stylesheets (Card.nwui.css next to Card.nwui), using the NwUi.Contrib.Styles package and its opt-in sister packages NwUi.Contrib.Styles.Sass (full Sass) and NwUi.Contrib.Styles.Targets (lowering for older browsers). Use when a NetWasm.UI component needs its own styles, when a project references NwUi.Contrib.Styles*, when you see *.nwui.css or *.nwui.scss files or <style scoped> blocks in .nwui files, or when code uses generated constants such as CardCss.Title.
 ---
 
 # NwUi.Contrib.Styles
@@ -53,7 +53,8 @@ dev server serves it.
 | `<AssemblyName>.styles.css` | One stylesheet per project, an `NwUiAsset`, served at `_content/<PackageId>/<AssemblyName>.styles.css` (an app's `PackageId` is its assembly name). |
 | `NetWasmUIContribStyles` | `false` turns the package off. |
 | `NetWasmUIContribStylesScssLoadPaths` | Folders for SCSS `@use`/`@import`, separated by `;`. |
-| NWCS001 to NWCS011 | Build errors at the side file's line and column (README, Diagnostics). |
+| `<style scoped>` / `<style module>` / `<style>` | Blocks beside the template's root element, **only with an NwUi whose templates have hooks for packages** (`$(NetWasmUIHooksVersion)` is set; not in NwUi 0.20 or 0.21). `scoped`: plain class names in the markup, rules get the component's `[nw-…]` attribute, `:deep()` reaches children. `module`: like a side file, with `CardCss` constants. Plain: page-wide. `lang="scss"`: the built-in subset. |
+| NWCS001 to NWCS012 | Build errors at the side file's (or the `.nwui` file's) line and column (README, Diagnostics). |
 
 Sister packages, each a `PackageReference` instead of (it brings) the main one:
 
@@ -74,9 +75,13 @@ Sister packages, each a `PackageReference` instead of (it brings) the main one:
    `:global([data-theme="light"]) .card { }`.
 4. **A parent's rules don't reach into a child component.** `.card .label` in Card's stylesheet doesn't match the
    `.label` inside a `<Badge>` it renders. Style the child in its own side file, or give it a parameter
-   (`Kind="warning"`) that picks one of its own classes. `:deep()` is error NWCS010 for now.
-5. **Don't link the stylesheet yourself and don't write `<style>` in a `.nwui` file.** NwUi.Browser adds the
-   `<link>` when the app is published, and a `<style>` beside the root element is template error NWUI002.
+   (`Kind="warning"`) that picks one of its own classes. `:deep()` only works in a `<style scoped>` block
+   (NWCS010 elsewhere).
+5. **Don't link the stylesheet yourself. Write `<style>` blocks in a `.nwui` file only when the project's NwUi has
+   template hooks.** NwUi.Browser adds the `<link>` when the app is published. Check the NwUi version first: with
+   NwUi 0.20 or 0.21 a `<style>` beside the root element is template error NWUI002, so use a side file. With hooks,
+   a plain `<style>` is page-wide (as in Vue): write `<style scoped>` for the component's own styles, and keep
+   plain class names in its markup (no `CardCss` constants, they come from `<style module>` or side files).
 6. **No `@import`, `@charset` or `@namespace` in a side file** (NWCS002). A global stylesheet goes in `index.html`
    or is added as an `NwUiAsset`.
 7. **The built-in SCSS is a subset.** No `@if`, `@each`, `@for`, `@function`, maps, placeholders or `@extend`
@@ -96,6 +101,8 @@ Sister packages, each a `PackageReference` instead of (it brings) the main one:
 ## When styles don't apply
 
 - Build with `dotnet build` and read NWCS warnings and errors first; they point at the side file's line.
+- With `<style scoped>`: the element is the component's own (a child component's elements need `:deep()`), and the
+  page's markup has the `nw-…` attribute on it. An attribute other than `scoped`, `module` or `lang` is NWCS012.
 - The element uses `class="@CardCss.X"`, not `class="x"` (rule 2), and the rule names a class of that component
   (rule 3).
 - The side file is named after the component and sits next to it (rule 1); `obj/nwui-styles/` holds the bundled
