@@ -83,8 +83,13 @@
        (_content/<PackageId>/obj/nwui-styles/...); CI checks that case with _NetWasmUIContribStylesShortPath=false. -->
   <Target Name="_NetWasmUIContribStylesAssetPath" AfterTargets="_NwUiComputeOwnAssets"
           Condition="'@(NetWasmUIContribStylesSideFile)' != '' and '$(_NetWasmUIContribStylesShortPath)' != 'false'">
+    <!-- NwUi's items are full paths. Ours is compared as one too: on Linux and macOS, BaseIntermediateOutputPath is
+         obj\, so the stylesheet's path has obj// in it, which a full path doesn't. -->
+    <PropertyGroup>
+      <_NetWasmUIContribStylesCssFullPath>$([System.IO.Path]::GetFullPath('$(_NetWasmUIContribStylesCss)'))</_NetWasmUIContribStylesCssFullPath>
+    </PropertyGroup>
     <ItemGroup>
-      <_NwUiOwnAsset Condition="'%(_NwUiOwnAsset.Identity)' == '$(_NetWasmUIContribStylesCss)'">
+      <_NwUiOwnAsset Condition="'%(_NwUiOwnAsset.Identity)' == '$(_NetWasmUIContribStylesCssFullPath)'">
         <AssetPath>$(AssemblyName).styles.css</AssetPath>
       </_NwUiOwnAsset>
     </ItemGroup>
