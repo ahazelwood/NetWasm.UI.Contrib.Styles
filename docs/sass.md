@@ -5,6 +5,9 @@ the reference Sass implementation, instead of the built-in SCSS subset. Everythi
 `@for`, `@function`, maps, arithmetic, `@extend`, the `sass:` modules. The main package then renames the classes and
 generates the constants exactly as it does for any other side stylesheet.
 
+**Using an AI coding agent?** See [AI coding assistants](ai-assistants.md): an agent skill that covers this package
+too, `llms.txt`, and lines for your project's `AGENTS.md`.
+
 ```xml
 <PackageReference Include="NwUi.Contrib.Styles.Sass" Version="0.1.0" PrivateAssets="all" />
 ```

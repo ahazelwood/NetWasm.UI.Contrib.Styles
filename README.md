@@ -48,6 +48,10 @@ attribute described under [What waits for NetWasm.UI](#what-waits-for-netwasmui)
 Built and tested against `NwUi` 0.20.0, the oldest supported version. CI also builds the sample against the newest
 `NwUi` and `NetWasm.Sdk` on nuget.org every week.
 
+**Using an AI coding agent?** Give it [llms-full.txt](https://ahazelwood.github.io/NetWasm.UI.Contrib.Styles/llms-full.txt) (all the docs in one file) or the
+[agent skill](https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles/tree/main/skills/nwui-contrib-styles), and see
+[AI coding assistants](https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles/blob/main/docs/ai-assistants.md) for lines to add to your project's `AGENTS.md`.
+
 ## How it works
 
 - **Side stylesheets.** `Card.nwui.css`, or `Card.nwui.scss` for the built-in SCSS subset, next to `Card.nwui`. A
@@ -181,6 +185,8 @@ These need NetWasm.UI itself, proposed there as a small, generic hook
   `tests/e2e/sass-e2e.mjs`: the Sass package, its tests (some download and run Dart Sass), and examples whose styles
   need full Sass.
 - `tools/coverage.mjs`: the coverage check.
+- `skills/nwui-contrib-styles` and `llms.txt`: the docs for AI coding agents (the examples site also publishes
+  `llms-full.txt`). `AGENTS.md` is for agents working on this repository.
 
 Every change comes with tests, and CI fails if coverage drops below the minimums in `coverage.json`
 (`tools/coverage.mjs` checks the C# results). [AGENTS.md](AGENTS.md) says what each kind of change needs tested.

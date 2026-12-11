@@ -50,6 +50,10 @@ A pull request is ready only when all of these hold:
 - **The Sass and Targets packages.** Unit tests with a fake executable for the command lines, errors and
   downloads (checksums, archives, platforms). The tests in `Category=DartSass` and `LightningCssTests` run the real
   tools; CI runs them on Windows, Linux and macOS.
+- **Anything users see in the API or the docs** (a setting, a diagnostic, a side-file rule, an SCSS feature). Update
+  the docs for coding agents in the same pull request: `skills/nwui-contrib-styles/SKILL.md` (the tables and the
+  rules), `llms.txt`, and the `AGENTS.md` lines in `docs/ai-assistants.md`. Their code must match what the package
+  really accepts: build it in a sample first.
 - **The samples and the browser tests** (`samples/`, `tests/e2e`). Each page or demo has checks in its E2E script,
   in three engines. Keep each demo file small and idiomatic: readers copy it.
 

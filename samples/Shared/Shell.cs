@@ -81,6 +81,9 @@ public sealed class SiteContent
 
     public string UseCaption { get; init; } = "";
 
+    /// <summary>The docs for AI coding agents, relative to this app: the main app publishes the repository's llms.txt.</summary>
+    public string LlmsTxt { get; init; } = "llms.txt";
+
     public Example[] Examples { get; init; } = [];
 
     public OtherApp[] OtherApps { get; init; } = [];
@@ -137,6 +140,8 @@ public sealed class Shell(SiteContent site) : Component
                         External(SiteContent.Repo, "GitHub"),
                         External(nuGet, "NuGet"),
                         External(docs, "Docs"),
+                        External(SiteContent.Repo + "/blob/main/docs/ai-assistants.md", "AI assistants"),
+                        A(Href(site.LlmsTxt), "llms.txt"),
                         External("https://matengo.github.io/NetWasm.UI/", "NetWasm.UI"),
                         Span("MIT licensed")))));
     }

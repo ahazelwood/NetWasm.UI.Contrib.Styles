@@ -48,6 +48,26 @@ jobs:
           grep -q 'href="_content/StylesSample/StylesSample.styles.css"' samples/StylesSample/bin/Release/net10.0-netwasm/publish/index.html \
             || { echo "::error::The stylesheet isn't linked at its short path"; exit 1; }
 
+      - name: "Examples: llms-full.txt (docs for AI coding agents)"
+        run: |
+          site=samples/StylesSample/bin/Release/net10.0-netwasm/publish
+          # llms.txt is published with the examples (StylesSample.csproj); llms-full.txt is the summary and rules from
+          # llms.txt, then the README, the Sass and browser-targets guides and the skill.
+          test -s "$site/llms.txt"
+          {
+            sed '/^## Docs/,$d' llms.txt
+            for f in README.md docs/sass.md docs/browser-targets.md skills/nwui-contrib-styles/SKILL.md; do
+              printf '\n\n---\n\n<!-- %s -->\n\n' "$f"
+              cat "$f"
+            done
+          } > "$site/llms-full.txt"
+          grep -q '^Key facts for code generation' "$site/llms-full.txt"
+          grep -q '^## How it works' "$site/llms-full.txt"
+          grep -q '^# NwUi.Contrib.Styles.Sass' "$site/llms-full.txt"
+          grep -q '^# Browser targets: NwUi.Contrib.Styles.Targets' "$site/llms-full.txt"
+          grep -q '^## Rules agents get wrong' "$site/llms-full.txt"
+          ls -l "$site/llms.txt" "$site/llms-full.txt"
+
       - name: Dev-server asset sources (side files and SCSS partials)
         working-directory: samples/SassSample
         run: |

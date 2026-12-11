@@ -29,6 +29,7 @@ for (const engine of engines) {
   await open(page, "");
   Object.assign(checks, await pageChecks(page, "", `${PKG} – full Sass for NetWasm.UI component styles`, SHEET, ["Install", "The app's project file"]));
   expect("overview: cards", await page.$$eval(".example-card", e => e.length), 4);
+  expect("overview: links the main app's llms.txt", await page.$$eval('.site-footer a[href="../llms.txt"]', e => e.length), 1);
 
   // Maps and functions: @each over $colors, text-on() with @if, %button with @extend, tokens from the load path.
   await open(page, "palette");

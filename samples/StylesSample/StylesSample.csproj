@@ -17,6 +17,8 @@
                       ReferenceOutputAssembly="false" PrivateAssets="all"
                       UndefineProperties="TargetFramework" SkipGetTargetFrameworkProperties="true" />
     <Content Include="index.html;app.mjs" CopyToPublishDirectory="PreserveNewest" />
+    <!-- The docs for AI coding agents, served at the site's root (CI adds llms-full.txt next to it). -->
+    <Content Include="..\..\llms.txt" Link="llms.txt" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- A ProjectReference doesn't import the package's build files, as a PackageReference would. -->

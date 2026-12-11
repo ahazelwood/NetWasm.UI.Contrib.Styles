@@ -46,6 +46,7 @@ for (const engine of engines) {
   await open(page, "");
   const checks = await pageChecks(page, "", `${PKG} – component styles lowered for your browsers`, SHEET, ["Install", "The app's project file"]);
   checks["overview: cards"] = await page.$$eval(".example-card", e => e.length) === 3;
+  checks["overview: links the main app's llms.txt"] = await page.$$eval('.site-footer a[href="../llms.txt"]', e => e.length) === 1;
 
   await open(page, "lowered");
   Object.assign(checks, await pageChecks(page, "lowered", `Older browsers example – ${PKG}`, SHEET, ["Card.nwui", "Card.nwui.css", `${SHEET} (served)`]));

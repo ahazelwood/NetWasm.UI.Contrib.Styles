@@ -30,6 +30,9 @@ for (const engine of engines) {
   await open(page, "");
   Object.assign(checks, await pageChecks(page, "", `${PKG} – scoped component styles for NetWasm.UI`, SHEET, ["Install", "Card.nwui and Card.nwui.css"]));
   expect("overview: cards", await page.$$eval(".example-card", e => e.length), 7);
+  // The footer links the docs for AI coding agents, published with the site.
+  const llms = await page.$eval('.site-footer a[href="llms.txt"]', a => fetch(a.href).then(r => r.ok ? r.text() : "")).catch(() => "");
+  expect("overview: llms.txt linked and served", llms.startsWith("# NwUi.Contrib.Styles\n"), true);
 
   // Scoped classes: Card's .label, Badge's .label inside it, and a plain .label on the page.
   await open(page, "scoping");

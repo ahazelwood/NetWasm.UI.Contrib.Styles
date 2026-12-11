@@ -9,6 +9,9 @@ is the separate, opt-in step for an app that wants more: when it is referenced, 
 - adds the vendor prefixes they need (`-webkit-user-select`, ...),
 - minifies in Release.
 
+**Using an AI coding agent?** See [AI coding assistants](ai-assistants.md): an agent skill that covers this package
+too, `llms.txt`, and lines for your project's `AGENTS.md`.
+
 ## Design
 
 ### Getting Lightning CSS onto the machine without Node

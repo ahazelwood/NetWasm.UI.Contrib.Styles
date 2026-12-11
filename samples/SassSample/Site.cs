@@ -23,6 +23,7 @@ internal static class Site
             <!-- Optional: folders for @use "tokens" -->
             <NetWasmUIContribStylesScssLoadPaths>styles</NetWasmUIContribStylesScssLoadPaths>
             """,
+        LlmsTxt = "../llms.txt",
         Examples =
         [
             new("palette", "Maps and functions",

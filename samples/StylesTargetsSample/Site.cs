@@ -23,6 +23,7 @@ internal static class Site
             <!-- Optional: a browserslist query (the default is the browsers NwUi runs in) -->
             <NetWasmUIContribStylesBrowsers>chrome 100, firefox 100, safari 15</NetWasmUIContribStylesBrowsers>
             """,
+        LlmsTxt = "../llms.txt",
         Examples =
         [
             new("lowered", "Older browsers",
