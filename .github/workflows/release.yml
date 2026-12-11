@@ -6,8 +6,10 @@ name: Release
 #
 # NuGet uses Trusted Publishing, so there is no API key to store: on nuget.org, a Trusted Publishing policy
 # (your profile > Trusted Publishing; owner ahazelwood, repository NetWasm.UI.Contrib.Styles, workflow file
-# release.yml, the three package IDs), and the repository variable NUGET_USER set to your nuget.org profile name. Without NUGET_USER the
-# NuGet step is skipped and only the GitHub release is created.
+# release.yml) whose scopes allow pushing new packages and new versions for the three package IDs (a glob such as
+# NwUi.Contrib.Styles*: with an ID left out, the login passes and the push fails with 403), and the repository
+# variable NUGET_USER set to your nuget.org profile name. Without NUGET_USER the NuGet step is skipped and only the
+# GitHub release is created.
 
 on:
   push:
@@ -90,8 +92,8 @@ jobs:
 
   examples:
     # The examples site (assembled and tested by the ci job from this tag) on GitHub Pages. Needs Pages enabled with
-    # "GitHub Actions" as the source (Settings > Pages). Runs after the release, so a Pages problem can't hold up the
-    # packages.
+    # "GitHub Actions" as the source (Settings > Pages), and the github-pages environment to allow v* tags as well as
+    # main (Settings > Environments). Runs after the release, so a Pages problem can't hold up the packages.
     needs: [ci, release]
     runs-on: ubuntu-latest
     timeout-minutes: 10
