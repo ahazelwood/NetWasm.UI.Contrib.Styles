@@ -1,11 +1,14 @@
 <Solution>
   <Folder Name="/samples/">
     <Project Path="samples/StylesSample/StylesSample.csproj" />
+    <Project Path="samples/StylesTargetsSample/StylesTargetsSample.csproj" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/NetWasm.UI.Contrib.Styles/NetWasm.UI.Contrib.Styles.csproj" />
+    <Project Path="src/NetWasm.UI.Contrib.Styles.Targets/NetWasm.UI.Contrib.Styles.Targets.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/NetWasm.UI.Contrib.Styles.Tests/NetWasm.UI.Contrib.Styles.Tests.csproj" />
+    <Project Path="tests/NetWasm.UI.Contrib.Styles.Targets.Tests/NetWasm.UI.Contrib.Styles.Targets.Tests.csproj" />
   </Folder>
 </Solution>

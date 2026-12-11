@@ -1,0 +1,35 @@
+<Project Sdk="NetWasm.Sdk">
+  <!-- The StylesSample idea with NetWasm.UI.Contrib.Styles.Targets: Card.nwui.css is written with native nesting and
+       modern colours, and the browsers below are old enough that Lightning CSS lowers them. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-netwasm</TargetFramework>
+    <OutputType>JsModule</OutputType>
+    <NetWasmJavaScriptHosts>page</NetWasmJavaScriptHosts>
+    <NetWasmTypeNames>false</NetWasmTypeNames>
+    <RootNamespace>StylesTargetsSample</RootNamespace>
+    <AssemblyName>StylesTargetsSample</AssemblyName>
+    <!-- No nesting (Chrome 120, Firefox 117, Safari 17.2), no oklch() or color-mix(), no media query ranges in
+         Safari 15. Older than NwUi itself runs in: this sample is about the lowering, and the browser test checks
+         the lowered stylesheet in today's engines. -->
+    <NetWasmUIContribStylesBrowsers>chrome 100, firefox 100, safari 15</NetWasmUIContribStylesBrowsers>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NwUi" Version="$(NwUiVersion)" />
+    <PackageReference Include="NwUi.Browser" Version="$(NwUiVersion)" />
+    <!-- Build the two tasks; a PackageReference to NetWasm.UI.Contrib.Styles.Targets does this for an app. -->
+    <ProjectReference Include="..\..\src\NetWasm.UI.Contrib.Styles\NetWasm.UI.Contrib.Styles.csproj"
+                      ReferenceOutputAssembly="false" PrivateAssets="all"
+                      UndefineProperties="TargetFramework" SkipGetTargetFrameworkProperties="true" />
+    <ProjectReference Include="..\..\src\NetWasm.UI.Contrib.Styles.Targets\NetWasm.UI.Contrib.Styles.Targets.csproj"
+                      ReferenceOutputAssembly="false" PrivateAssets="all"
+                      UndefineProperties="TargetFramework" SkipGetTargetFrameworkProperties="true" />
+    <Content Include="index.html;app.mjs" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- A ProjectReference doesn't import the packages' build files, as a PackageReference would; NuGet imports every
+       package's .props before every package's .targets, as here. -->
+  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NetWasm.UI.Contrib.Styles.props" />
+  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles.Targets\build\NetWasm.UI.Contrib.Styles.Targets.props" />
+  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NetWasm.UI.Contrib.Styles.targets" />
+  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles.Targets\build\NetWasm.UI.Contrib.Styles.Targets.targets" />
+</Project>
