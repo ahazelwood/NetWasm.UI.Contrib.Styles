@@ -29,7 +29,7 @@ No Node and no npm.
   folder, is checked, unpacked, and moved into place in one step, so parallel builds of several projects can't see a
   half-written copy: the first to finish wins and the others use it.
 - **Platforms:** windows-x64, windows-arm64, linux-x64, linux-arm64, linux-arm, linux-riscv64 (each also in its musl
-  variant, chosen when `/lib/ld-musl-*` exists, as on Alpine), macos-x64, macos-arm64. Elsewhere the build stops with NWCS105, which
+  variant, chosen when `/lib/ld-musl-*` exists, as on Alpine), macos-x64, macos-arm64. Elsewhere the build stops with NWCS205, which
   says to set `NetWasmUIContribStylesSassExecutable`.
 - **Offline, mirrors, or your own Sass.** `NetWasmUIContribStylesSassExecutable` uses a Sass that is already installed
   (the standalone `sass`, or npm's `sass`); nothing is downloaded. `NetWasmUIContribStylesSassDownloadUrl` points the
@@ -43,7 +43,7 @@ No Node and no npm.
 - One Dart Sass version per package version (this one: **1.109.0**), in `build/NetWasm.UI.Contrib.Styles.Sass.targets`
   as one item per archive with its file name and **SHA-256**. The hashes were checked against the digests GitHub
   publishes for the release assets and against downloads of the archives.
-- The archive is hashed before it is unpacked. A mismatch is NWCS104 and nothing is unpacked or kept. There is no way
+- The archive is hashed before it is unpacked. A mismatch is NWCS204 and nothing is unpacked or kept. There is no way
   to turn the check off; to use another Sass version, install it and set `NetWasmUIContribStylesSassExecutable`.
 - Unpacking is managed code (zip from the BCL, a small tar reader for `.tar.gz`), and rejects any entry that would land
   outside its folder. On Linux and macOS the executable bit is set with `chmod`, as the archive records it.
@@ -60,7 +60,7 @@ something sets them:
   what the comment in the bundle and the constants' summary name, and the compiled file is an input of the bundle step.
 
 The main package's props also set `NetWasmUIContribStylesCompiledCss=true`, so the Sass package can tell an old main
-package apart (NWCS106). Without `CompiledCss` the task reads the side file and uses the built-in subset as before; the
+package apart (NWCS206). Without `CompiledCss` the task reads the side file and uses the built-in subset as before; the
 existing tests run unchanged.
 
 The Sass package's targets add `_NetWasmUIContribStylesSass` to `NetWasmUIContribStylesCompileDependsOn`. It gives every
@@ -76,14 +76,14 @@ runs Sass with `--no-color --no-unicode`, reads that output, and logs:
 
 | Code | |
 |---|---|
-| NWCS101 | A Sass error, at the file, line and column of the first frame (a partial's error is at the partial) |
-| NWCS102 | (warning) A Sass warning: `@warn` or a deprecation, at its file, line and column |
-| NWCS103 | Dart Sass couldn't be downloaded (the message has the URL and the settings to use instead) |
-| NWCS104 | The download's SHA-256 doesn't match the pinned one |
-| NWCS105 | No Dart Sass build for this OS and architecture |
-| NWCS106 | The main package is missing or too old for the hand-over |
+| NWCS201 | A Sass error, at the file, line and column of the first frame (a partial's error is at the partial) |
+| NWCS202 | (warning) A Sass warning: `@warn` or a deprecation, at its file, line and column |
+| NWCS203 | Dart Sass couldn't be downloaded (the message has the URL and the settings to use instead) |
+| NWCS204 | The download's SHA-256 doesn't match the pinned one |
+| NWCS205 | No Dart Sass build for this OS and architecture |
+| NWCS206 | The main package is missing or too old for the hand-over |
 
-The codes are a range of their own, so the main package can add NWCS0xx codes freely. A rule in the compiled CSS that
+The codes are a range of their own (NWCS2xx), so the main package and the other contrib packages can add codes freely. A rule in the compiled CSS that
 the main package rejects (NWCS009, a rule naming none of the component's classes, say) is reported at the compiled
 file's line, with the side file named in the message. `@debug` output goes to the build log as a message.
 

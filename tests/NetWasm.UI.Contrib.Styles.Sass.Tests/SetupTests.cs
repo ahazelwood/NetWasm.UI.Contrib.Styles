@@ -49,10 +49,10 @@ public class SetupTests
     }
 
     [Fact]
-    public void An_unknown_platform_is_NWCS105()
+    public void An_unknown_platform_is_NWCS205()
     {
         var ex = Assert.Throws<SassSetupException>(() => DartSass.Select(Archives(), "plan9-mips"));
-        Assert.Equal("NWCS105", ex.Code);
+        Assert.Equal("NWCS205", ex.Code);
         Assert.Contains("NetWasmUIContribStylesSassExecutable", ex.Message);
     }
 
@@ -127,7 +127,7 @@ public class SetupTests
     }
 
     [Fact]
-    public void A_wrong_sha256_is_NWCS104_and_nothing_is_unpacked()
+    public void A_wrong_sha256_is_NWCS204_and_nothing_is_unpacked()
     {
         var dir = TempDir();
         try
@@ -137,7 +137,7 @@ public class SetupTests
             var archive = new SassArchive("linux-x64", Path.GetFileName(file), new string('0', 64));
 
             var ex = Assert.Throws<SassSetupException>(() => DartSass.Install(file, archive, Path.Combine(dir, "x")));
-            Assert.Equal("NWCS104", ex.Code);
+            Assert.Equal("NWCS204", ex.Code);
             Assert.Contains(DartSass.Sha256(file), ex.Message);
             Assert.False(Directory.Exists(Path.Combine(dir, "x")));
         }
@@ -172,14 +172,14 @@ public class SetupTests
     }
 
     [Fact]
-    public void A_failed_download_is_NWCS103_and_leaves_nothing_behind()
+    public void A_failed_download_is_NWCS203_and_leaves_nothing_behind()
     {
         var dir = TempDir();
         try
         {
             var archive = new SassArchive("linux-x64", "dart-sass-9.9.9-linux-x64.tar.gz", new string('0', 64));
             var ex = Assert.Throws<SassSetupException>(() => DartSass.Acquire(archive, "9.9.9", dir, "http://127.0.0.1:9/none", _ => { }));
-            Assert.Equal("NWCS103", ex.Code);
+            Assert.Equal("NWCS203", ex.Code);
             Assert.Contains("http://127.0.0.1:9/none/9.9.9/dart-sass-9.9.9-linux-x64.tar.gz", ex.Message);
             Assert.Contains("NetWasmUIContribStylesSassExecutable", ex.Message);
             Assert.Empty(Directory.GetFileSystemEntries(Path.Combine(dir, "9.9.9")));

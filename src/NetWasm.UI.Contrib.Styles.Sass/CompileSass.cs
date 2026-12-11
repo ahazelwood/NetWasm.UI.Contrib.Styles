@@ -82,7 +82,7 @@ public sealed class CompileSass : Task
         }
         catch (System.Exception ex) when (ex is IOException || ex is System.UnauthorizedAccessException || ex is InvalidDataException)
         {
-            Log.LogError(null, "NWCS103", null, null, 0, 0, 0, 0, $"Couldn't set up Dart Sass in '{CacheDirectory}': {ex.Message} To use another folder, set NetWasmUIContribStylesSassCacheDirectory.");
+            Log.LogError(null, "NWCS203", null, null, 0, 0, 0, 0, $"Couldn't set up Dart Sass in '{CacheDirectory}': {ex.Message} To use another folder, set NetWasmUIContribStylesSassCacheDirectory.");
             return false;
         }
 
@@ -122,7 +122,7 @@ public sealed class CompileSass : Task
         }
         catch (System.Exception ex) when (ex is System.ComponentModel.Win32Exception || ex is IOException || ex is System.TimeoutException)
         {
-            Log.LogError(null, "NWCS101", null, null, 0, 0, 0, 0, $"Couldn't run Sass ('{fileName}'): {ex.Message}");
+            Log.LogError(null, "NWCS201", null, null, 0, 0, 0, 0, $"Couldn't run Sass ('{fileName}'): {ex.Message}");
             return false;
         }
 
@@ -132,10 +132,10 @@ public sealed class CompileSass : Task
             switch (m.Kind)
             {
                 case SassMessageKind.Error:
-                    Log.LogError(null, "NWCS101", null, m.File, m.Line, m.Column, 0, 0, m.Message);
+                    Log.LogError(null, "NWCS201", null, m.File, m.Line, m.Column, 0, 0, m.Message);
                     break;
                 case SassMessageKind.Warning:
-                    Log.LogWarning(null, "NWCS102", null, m.File, m.Line, m.Column, 0, 0, m.Message);
+                    Log.LogWarning(null, "NWCS202", null, m.File, m.Line, m.Column, 0, 0, m.Message);
                     break;
                 default:
                     Log.LogMessage(MessageImportance.High, $"{m.File}({m.Line}): @debug: {m.Message}");
@@ -146,7 +146,7 @@ public sealed class CompileSass : Task
         if (exitCode != 0 && !Log.HasLoggedErrors)
         {
             var text = stderr.Trim();
-            Log.LogError(null, "NWCS101", null, null, 0, 0, 0, 0, $"Sass exited with code {exitCode}{(text.Length > 0 ? ": " + text : ".")}");
+            Log.LogError(null, "NWCS201", null, null, 0, 0, 0, 0, $"Sass exited with code {exitCode}{(text.Length > 0 ? ": " + text : ".")}");
         }
 
         if (Log.HasLoggedErrors)
@@ -158,7 +158,7 @@ public sealed class CompileSass : Task
         {
             if (!File.Exists(css))
             {
-                Log.LogError(null, "NWCS101", null, side, 0, 0, 0, 0, $"Sass didn't write '{css}'.");
+                Log.LogError(null, "NWCS201", null, side, 0, 0, 0, 0, $"Sass didn't write '{css}'.");
             }
         }
 

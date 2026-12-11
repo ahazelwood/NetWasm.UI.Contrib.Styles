@@ -105,7 +105,7 @@ public class DartSassTests
     }
 
     [Fact]
-    public void An_error_in_a_partial_is_NWCS101_at_the_partial()
+    public void An_error_in_a_partial_is_NWCS201_at_the_partial()
     {
         using var p = new Project();
         p.Write("_theme.scss", "$ok: 1px;\n.x { color: $nope; }\n");
@@ -113,7 +113,7 @@ public class DartSassTests
 
         var (ok, engine) = Compile(p, new[] { p.Side("Card.nwui.scss") });
         Assert.False(ok, string.Join("\n", engine.Errors));
-        var error = Assert.Single(engine.Diagnostics, d => d.Code == "NWCS101");
+        var error = Assert.Single(engine.Diagnostics, d => d.Code == "NWCS201");
         Assert.Equal(Path.Combine(p.Dir, "_theme.scss"), error.File);
         Assert.Equal((2, 13), (error.Line, error.Column));
         Assert.Contains("Undefined variable", error.Message);
@@ -131,7 +131,7 @@ public class DartSassTests
 
         var (ok, engine) = Compile(p, new[] { p.Side("A.nwui.scss"), p.Side("B.nwui.scss"), p.Side("C.nwui.scss") });
         Assert.False(ok);
-        var errors = engine.Diagnostics.Where(d => d.Code == "NWCS101").OrderBy(d => d.File).ToList();
+        var errors = engine.Diagnostics.Where(d => d.Code == "NWCS201").OrderBy(d => d.File).ToList();
         Assert.Equal(2, errors.Count);
         Assert.Equal(Path.Combine(p.Dir, "A.nwui.scss"), errors[0].File);
         Assert.Equal(Path.Combine(p.Dir, "C.nwui.scss"), errors[1].File);
@@ -140,14 +140,14 @@ public class DartSassTests
     }
 
     [Fact]
-    public void A_warn_is_NWCS102_and_the_build_goes_on()
+    public void A_warn_is_NWCS202_and_the_build_goes_on()
     {
         using var p = new Project();
         p.Write("Card.nwui.scss", ".card {\n  @warn \"careful\";\n  color: red;\n}\n");
 
         var (ok, engine) = Compile(p, new[] { p.Side("Card.nwui.scss") });
         Assert.True(ok, string.Join("\n", engine.Errors));
-        var warning = Assert.Single(engine.Diagnostics, d => d.Code == "NWCS102");
+        var warning = Assert.Single(engine.Diagnostics, d => d.Code == "NWCS202");
         Assert.Equal(Path.Combine(p.Dir, "Card.nwui.scss"), warning.File);
         Assert.Equal(2, warning.Line);
         Assert.Contains("careful", warning.Message);

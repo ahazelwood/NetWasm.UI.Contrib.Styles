@@ -80,7 +80,7 @@
   <!-- Without NetWasm.UI.Contrib.Styles (or with one too old for the hand-over), nothing would run this package. -->
   <Target Name="_NetWasmUIContribStylesSassCheck" BeforeTargets="CoreCompile"
           Condition="'$(NetWasmUIContribStylesSass)' != 'false' and '$(NetWasmUIContribStylesCompiledCss)' != 'true'">
-    <Error Code="NWCS106"
+    <Error Code="NWCS206"
            Text="NetWasm.UI.Contrib.Styles.Sass needs NetWasm.UI.Contrib.Styles 0.1.0 or later, with its build files: reference it too, or update it." />
   </Target>
 </Project>

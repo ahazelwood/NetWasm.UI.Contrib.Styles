@@ -93,7 +93,7 @@ For everything Sass can do, reference the opt-in sister package instead. `.nwui.
 
 It brings this package with it. Dart Sass's standalone build for the machine (about 4.5 MB, no Node) is downloaded at
 the first build, checked against a pinned SHA-256, and kept in the NuGet packages folder; an installed Sass can be used
-instead. Sass errors and warnings are NWCS101 to NWCS106, at the file, line and column Sass gives. Design, settings and
+instead. Sass errors and warnings are NWCS201 to NWCS206, at the file, line and column Sass gives. Design, settings and
 diagnostics: [docs/sass.md](docs/sass.md). Without it, this package has no native tools and downloads nothing.
 
 ## Settings

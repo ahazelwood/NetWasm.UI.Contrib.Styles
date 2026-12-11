@@ -8,7 +8,7 @@ using System.Security.Cryptography;
 
 namespace NetWasm.UI.Contrib;
 
-/// <summary>A failure to get Dart Sass, with its diagnostic code (NWCS103 to NWCS105).</summary>
+/// <summary>A failure to get Dart Sass, with its diagnostic code (NWCS203 to NWCS205).</summary>
 internal sealed class SassSetupException : System.Exception
 {
     public SassSetupException(string code, string message, System.Exception? inner = null)
@@ -85,7 +85,7 @@ internal static class DartSass
         }
     }
 
-    /// <summary>The archive for <paramref name="platform"/>, or NWCS105.</summary>
+    /// <summary>The archive for <paramref name="platform"/>, or NWCS205.</summary>
     public static SassArchive Select(IEnumerable<SassArchive> archives, string? platform)
     {
         foreach (var archive in archives)
@@ -97,7 +97,7 @@ internal static class DartSass
         }
 
         throw new SassSetupException(
-            "NWCS105",
+            "NWCS205",
             $"Dart Sass has no standalone build for this machine ({platform ?? RuntimeInformation.OSDescription}). Install Sass and set NetWasmUIContribStylesSassExecutable to it, or set NetWasmUIContribStylesSass to false for the built-in SCSS subset.");
     }
 
@@ -144,7 +144,7 @@ internal static class DartSass
 
             if (!File.Exists(dart) || !File.Exists(snapshot))
             {
-                throw new SassSetupException("NWCS103", $"The Dart Sass archive '{archive.File}' doesn't have dart-sass/src/{Path.GetFileName(dart)} and dart-sass/src/sass.snapshot.");
+                throw new SassSetupException("NWCS203", $"The Dart Sass archive '{archive.File}' doesn't have dart-sass/src/{Path.GetFileName(dart)} and dart-sass/src/sass.snapshot.");
             }
 
             return folder;
@@ -165,14 +165,14 @@ internal static class DartSass
         }
     }
 
-    /// <summary>Checks <paramref name="file"/> against the archive's SHA-256 (NWCS104), then unpacks it into <paramref name="destination"/>.</summary>
+    /// <summary>Checks <paramref name="file"/> against the archive's SHA-256 (NWCS204), then unpacks it into <paramref name="destination"/>.</summary>
     internal static void Install(string file, SassArchive archive, string destination)
     {
         var actual = Sha256(file);
         if (!string.Equals(actual, archive.Sha256, System.StringComparison.OrdinalIgnoreCase))
         {
             throw new SassSetupException(
-                "NWCS104",
+                "NWCS204",
                 $"The download of '{archive.File}' has SHA-256 {actual}, but this package expects {archive.Sha256.ToLowerInvariant()}. Nothing was unpacked. If NetWasmUIContribStylesSassDownloadUrl points to a mirror, check that it serves the official release.");
         }
 
@@ -212,7 +212,7 @@ internal static class DartSass
             using var response = client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead).GetAwaiter().GetResult();
             if (!response.IsSuccessStatusCode)
             {
-                throw new SassSetupException("NWCS103", DownloadFailed(url, $"HTTP {(int)response.StatusCode} {response.ReasonPhrase}"));
+                throw new SassSetupException("NWCS203", DownloadFailed(url, $"HTTP {(int)response.StatusCode} {response.ReasonPhrase}"));
             }
 
             using var body = response.Content.ReadAsStreamAsync().GetAwaiter().GetResult();
@@ -221,7 +221,7 @@ internal static class DartSass
         }
         catch (System.Exception ex) when (ex is HttpRequestException || ex is System.Threading.Tasks.TaskCanceledException || ex is IOException)
         {
-            throw new SassSetupException("NWCS103", DownloadFailed(url, ex.GetBaseException().Message), ex);
+            throw new SassSetupException("NWCS203", DownloadFailed(url, ex.GetBaseException().Message), ex);
         }
     }
 
@@ -261,7 +261,7 @@ internal static class DartSass
         chmod.WaitForExit();
         if (chmod.ExitCode != 0)
         {
-            throw new SassSetupException("NWCS103", $"Couldn't make '{path}' executable (chmod exited with {chmod.ExitCode}).");
+            throw new SassSetupException("NWCS203", $"Couldn't make '{path}' executable (chmod exited with {chmod.ExitCode}).");
         }
     }
 }
