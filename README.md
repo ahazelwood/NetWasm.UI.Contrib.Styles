@@ -45,11 +45,12 @@ own pages:
 |---|---|
 | How it works: side stylesheets, the constants, what is renamed, nesting, CSP | [How it works](#how-it-works) |
 | The dev server and hot reload | [With NwUi's dev server](#with-nwuis-dev-server) |
+| `<style scoped>`, `<style module>` and `<style>` inside a `.nwui` file (needs NwUi's template hooks) | [`<style>` blocks in a `.nwui` file](#style-blocks-in-a-nwui-file) |
 | What the built-in SCSS supports | [Built-in SCSS subset](#built-in-scss-subset) |
 | Full Sass (Dart Sass): `NwUi.Contrib.Styles.Sass` | [docs/sass.md](https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles/blob/main/docs/sass.md) |
 | Lowering for older browsers (Lightning CSS): `NwUi.Contrib.Styles.Targets` | [docs/browser-targets.md](https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles/blob/main/docs/browser-targets.md) |
 | MSBuild properties | [Settings](#settings) |
-| Errors and warnings, NWCS001 to NWCS011 | [Diagnostics](#diagnostics) |
+| Errors and warnings, NWCS001 to NWCS012 | [Diagnostics](#diagnostics) |
 | What needs a change in NetWasm.UI | [What waits for NetWasm.UI](#what-waits-for-netwasmui) |
 | AI coding agents: a skill, `llms.txt`, lines for `AGENTS.md` | [docs/ai-assistants.md](https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles/blob/main/docs/ai-assistants.md) |
 | Contributing: the checks every change needs | [AGENTS.md](https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles/blob/main/AGENTS.md) |
