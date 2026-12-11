@@ -1,0 +1,6 @@
+@* Styled by Palette.nwui.scss: one class per entry of a Sass map. *@
+<div class="@PaletteCss.Palette">
+    <button type="button" id="primary" class="@PaletteCss.BtnPrimary">Primary</button>
+    <button type="button" id="warning" class="@PaletteCss.BtnWarning">Warning</button>
+    <button type="button" id="danger" class="@PaletteCss.BtnDanger">Danger</button>
+</div>

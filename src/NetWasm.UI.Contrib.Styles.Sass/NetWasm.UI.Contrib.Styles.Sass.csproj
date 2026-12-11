@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The CompileSass task and the targets that run it before NetWasm.UI.Contrib.Styles bundles the side files.
+       Managed code only: Dart Sass itself is downloaded at build time (see docs/sass.md). -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>NetWasm.UI.Contrib</RootNamespace>
+    <AssemblyName>NetWasm.UI.Contrib.Styles.Sass</AssemblyName>
+    <PackageId>NetWasm.UI.Contrib.Styles.Sass</PackageId>
+    <IsPackable>true</IsPackable>
+    <Description>Full Sass for NetWasm.UI.Contrib.Styles: Card.nwui.scss side stylesheets compiled by Dart Sass (@if, @each, @function, maps, sass: modules) instead of the built-in SCSS subset, then scoped as usual. Dart Sass's standalone build for the machine is downloaded once at build time and checked against a pinned SHA-256; no Node. A community package, not part of NetWasm.UI.</Description>
+    <PackageTags>netwasm;netwasm-ui;webassembly;css;scss;sass;dart-sass;scoped-css</PackageTags>
+    <PackageReadmeFile>sass.md</PackageReadmeFile>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <DevelopmentDependency>true</DevelopmentDependency>
+    <NoWarn>$(NoWarn);NU5100;NU5128</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Build.Utilities.Core" Version="17.14.28" PrivateAssets="all" ExcludeAssets="runtime" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The package depends on NetWasm.UI.Contrib.Styles, build files included, so one reference brings both. -->
+    <ProjectReference Include="..\NetWasm.UI.Contrib.Styles\NetWasm.UI.Contrib.Styles.csproj" PrivateAssets="none" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="NetWasm.UI.Contrib.Styles.Sass.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="$(OutputPath)$(AssemblyName).dll" Pack="true" PackagePath="tasks/netstandard2.0" Visible="false" />
+    <None Include="build\NetWasm.UI.Contrib.Styles.Sass.props;build\NetWasm.UI.Contrib.Styles.Sass.targets" Pack="true" PackagePath="build" />
+    <None Include="..\..\docs\sass.md" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+</Project>

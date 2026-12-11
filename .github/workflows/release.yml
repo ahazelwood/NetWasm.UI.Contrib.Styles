@@ -55,8 +55,10 @@ jobs:
       - name: Pack
         run: |
           dotnet pack src/NetWasm.UI.Contrib.Styles -c Release -p:Version=$VERSION -o "$RUNNER_TEMP/feed"
+          dotnet pack src/NetWasm.UI.Contrib.Styles.Sass -c Release -p:Version=$VERSION -o "$RUNNER_TEMP/feed"
           ls -l "$RUNNER_TEMP/feed"
           test -f "$RUNNER_TEMP/feed/NetWasm.UI.Contrib.Styles.$VERSION.nupkg"
+          test -f "$RUNNER_TEMP/feed/NetWasm.UI.Contrib.Styles.Sass.$VERSION.nupkg"
 
       # Exchanges the GitHub OIDC token for a NuGet API key that is valid for one hour.
       - name: NuGet login (Trusted Publishing)

@@ -1,0 +1,13 @@
+<Project>
+  <!-- NetWasm.UI.Contrib.Styles.Sass: .nwui.scss side files compiled by Dart Sass (see docs/sass.md).
+
+         NetWasmUIContribStylesSass=false              the built-in SCSS subset again
+         NetWasmUIContribStylesSassExecutable          a Sass to run instead of downloading Dart Sass
+         NetWasmUIContribStylesSassArguments           more Sass command-line arguments, as typed
+         NetWasmUIContribStylesSassDownloadUrl         a mirror of github.com/sass/dart-sass/releases/download
+         NetWasmUIContribStylesSassCacheDirectory      where Dart Sass is unpacked (default: the NuGet packages folder)
+  -->
+  <PropertyGroup>
+    <NetWasmUIContribStylesSassVersion>1.109.0</NetWasmUIContribStylesSassVersion>
+  </PropertyGroup>
+</Project>
