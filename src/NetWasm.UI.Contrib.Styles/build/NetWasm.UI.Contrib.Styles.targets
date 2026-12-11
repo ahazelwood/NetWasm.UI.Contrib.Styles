@@ -33,7 +33,10 @@
     <NwUiAsset Include="$(_NetWasmUIContribStylesCss)" AssetPath="$(AssemblyName).styles.css" />
   </ItemGroup>
 
-  <Target Name="_NetWasmUIContribStylesInputs">
+  <!-- Extension point, for a package that compiles side files itself (NetWasm.UI.Contrib.Styles.Sass):
+       targets in NetWasmUIContribStylesCompileDependsOn run first, and may give a side file CompiledCss metadata, the
+       path of the CSS compiled from it, which is then bundled as plain CSS in place of the side file's own text. -->
+  <Target Name="_NetWasmUIContribStylesInputs" DependsOnTargets="$(NetWasmUIContribStylesCompileDependsOn)">
     <ItemGroup>
       <_NetWasmUIContribStylesTemplate Remove="@(_NetWasmUIContribStylesTemplate)" />
       <_NetWasmUIContribStylesTemplate Include="@(AdditionalFiles)" Condition="'%(Extension)' == '.nwui'" />
@@ -44,6 +47,7 @@
       <_NetWasmUIContribStylesInput Include="@(_NetWasmUIContribStylesTemplate);@(NetWasmUIContribStylesSideFile)" />
       <_NetWasmUIContribStylesInput Include="**\*.scss" Exclude="bin\**;obj\**" />
       <_NetWasmUIContribStylesInput Include="%(_NetWasmUIContribStylesLoadPath.FullPath)\**\*.scss" Condition="'@(_NetWasmUIContribStylesLoadPath)' != ''" />
+      <_NetWasmUIContribStylesInput Include="%(NetWasmUIContribStylesSideFile.CompiledCss)" Condition="'%(NetWasmUIContribStylesSideFile.CompiledCss)' != ''" />
     </ItemGroup>
   </Target>
 

@@ -6,5 +6,7 @@
   -->
   <PropertyGroup>
     <NetWasmUIContribStylesVersion>1</NetWasmUIContribStylesVersion>
+    <!-- The side files' CompiledCss metadata is supported (see the targets). -->
+    <NetWasmUIContribStylesCompiledCss>true</NetWasmUIContribStylesCompiledCss>
   </PropertyGroup>
 </Project>
