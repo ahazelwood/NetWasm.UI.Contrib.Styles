@@ -42,7 +42,11 @@ jobs:
           path: ${{ runner.temp }}/feed/*.nupkg
 
       - name: Publish the sample (against NwUi from nuget.org)
-        run: dotnet publish samples/StylesSample -c Release
+        run: |
+          dotnet publish samples/StylesSample -c Release
+          # The short served path (the browser test also passes with the longer fallback path).
+          grep -q 'href="/_content/StylesSample/StylesSample.styles.css"' samples/StylesSample/bin/Release/net10.0-netwasm/publish/index.html \
+            || { echo "::error::The stylesheet isn't linked at its short path"; exit 1; }
 
       - uses: actions/upload-artifact@v7
         with:
