@@ -71,6 +71,42 @@ jobs:
           name: sample
           path: samples/StylesSample/bin/Release/net10.0-netwasm/publish
 
+  # Line and branch coverage of the three packages, from all their tests (Dart Sass and Lightning CSS included),
+  # against the floors in tools/coverage-floor.json. See "Code coverage" in CONTRIBUTING.md.
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props', 'global.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Tests with coverage
+        run: |
+          for t in tests/*.Tests; do
+            dotnet test "$t" -c Release --collect:"XPlat Code Coverage" --results-directory "$RUNNER_TEMP/coverage"
+          done
+
+      - name: Coverage report and floors
+        run: python3 tools/coverage.py "$RUNNER_TEMP/coverage" --floor tools/coverage-floor.json --summary "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: coverage
+          path: ${{ runner.temp }}/coverage/**/coverage.cobertura.xml
+
   unit-tests-os:
     # The main package's unit tests on Windows and macOS; the build job above runs them on Linux.
     strategy:

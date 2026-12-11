@@ -1,0 +1,6 @@
+{
+  "$comment": "Minimum line and branch coverage (%) per package, about one point below the last full run on Linux (all tests, Dart Sass and Lightning CSS included). Raise a floor when a change raises coverage; never lower one to make a change pass. See CONTRIBUTING.md.",
+  "NetWasm.UI.Contrib.Styles": { "lines": 87, "branches": 66 },
+  "NetWasm.UI.Contrib.Styles.Sass": { "lines": 86, "branches": 79 },
+  "NetWasm.UI.Contrib.Styles.Targets": { "lines": 87, "branches": 79 }
+}
