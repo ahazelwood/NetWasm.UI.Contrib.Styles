@@ -9,7 +9,7 @@
   <PropertyGroup>
     <VersionPrefix>0.1.0</VersionPrefix>
     <Authors>NetWasm.UI.Contrib.Styles contributors</Authors>
-    <Copyright>Copyright (c) 2026 NetWasm.UI.Contrib.Styles contributors</Copyright>
+    <Copyright>Copyright (c) 2026 NetWasm.UI.Contrib.Styles contributors. Licensed under the MIT License.</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles</PackageProjectUrl>
     <RepositoryUrl>https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles.git</RepositoryUrl>
