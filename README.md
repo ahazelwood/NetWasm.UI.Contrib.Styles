@@ -262,11 +262,13 @@ node tests/e2e/sass-e2e.mjs <path to playwright package> samples/SassSample/bin/
 
 ## Releasing
 
-`.github/workflows/release.yml` publishes both packages to NuGet when a `v*` tag is pushed, after every CI check passes on the
-tag, and creates a GitHub release with the package attached. NuGet uses Trusted Publishing, so no API key is
-stored: it needs a Trusted Publishing policy on nuget.org (owner `ahazelwood`, repository
-`NetWasm.UI.Contrib.Styles`, workflow `release.yml`, packages `NwUi.Contrib.Styles`, `NwUi.Contrib.Styles.Sass` and
-`NwUi.Contrib.Styles.Targets`) and the repository variable `NUGET_USER` (your nuget.org profile name).
+`.github/workflows/release.yml` publishes the three packages to NuGet when a `v*` tag is pushed, after every CI check
+passes on the tag, and creates a GitHub release with the packages attached. NuGet uses Trusted Publishing, so no API
+key is stored: it needs a Trusted Publishing policy on nuget.org (owner `ahazelwood`, repository
+`NetWasm.UI.Contrib.Styles`, workflow `release.yml`) whose scopes allow pushing new packages and new versions for
+`NwUi.Contrib.Styles`, `NwUi.Contrib.Styles.Sass` and `NwUi.Contrib.Styles.Targets` (a glob such as
+`NwUi.Contrib.Styles*`), and the repository variable `NUGET_USER` (your nuget.org profile name). A policy that matches
+the workflow but whose scopes leave out a package ID lets the login step pass and fails the push with 403.
 
 1. `VersionPrefix` in `Directory.Build.props` is the version being released (`0.2.0` for `v0.2.0` or
    `v0.2.0-preview.1`); the workflow refuses to publish otherwise.
@@ -275,7 +277,8 @@ stored: it needs a Trusted Publishing policy on nuget.org (owner `ahazelwood`, r
 The release also deploys the [examples site](https://ahazelwood.github.io/NetWasm.UI.Contrib.Styles/) (with
 `llms.txt` and `llms-full.txt`) to GitHub Pages, from the site the CI `pages` job assembled and tested. Run the
 "Examples site" workflow (`pages.yml`) to update it between releases. Both need Pages enabled with "GitHub Actions"
-as the source (Settings > Pages).
+as the source (Settings > Pages), and the release needs the `github-pages` environment to allow deployments from `v*`
+tags as well as `main` (Settings > Environments > github-pages > Deployment branches and tags).
 
 ## License
 
