@@ -1,0 +1,15 @@
+<article class="card">
+    <h3 class="title">Scoped</h3>
+    <Widgets.Pill />
+</article>
+
+<style scoped>
+.card { padding: 16px; }
+h3 { color: rgb(1, 2, 3); }
+span { color: rgb(9, 9, 9); }
+.card :deep(em) { color: rgb(4, 5, 6); }
+</style>
+
+<style>
+body { margin: 7px; }
+</style>

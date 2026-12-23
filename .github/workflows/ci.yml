@@ -91,6 +91,17 @@ jobs:
           name: sample
           path: samples/StylesSample/bin/Release/net10.0-netwasm/publish
 
+      - name: Publish an app with only <style> blocks
+        run: |
+          dotnet publish tests/StyleBlocksApp -c Release
+          grep -q 'href="_content/StyleBlocksApp/StyleBlocksApp.styles.css"' tests/StyleBlocksApp/bin/Release/net10.0-netwasm/publish/index.html \
+            || { echo "::error::The stylesheet of <style> blocks isn't linked"; exit 1; }
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: blocks-app
+          path: tests/StyleBlocksApp/bin/Release/net10.0-netwasm/publish
+
   # Line and branch coverage of the three packages, from all their tests (Dart Sass and Lightning CSS included),
   # against the minimums in coverage.json. See AGENTS.md.
   coverage:
@@ -170,6 +181,11 @@ jobs:
           name: sample
           path: sample
 
+      - uses: actions/download-artifact@v8
+        with:
+          name: blocks-app
+          path: blocks-app
+
       - name: Install Playwright
         working-directory: tests/e2e
         run: npm install
@@ -195,10 +211,12 @@ jobs:
       - name: Browser test (${{ matrix.browser }}, ${{ runner.os }})
         run: node tests/e2e/styles-e2e.mjs "$PWD/tests/e2e/node_modules/playwright" sample ${{ matrix.browser }}
 
+      - name: <style> blocks (${{ matrix.browser }}, ${{ runner.os }})
+        run: node tests/e2e/blocks-e2e.mjs "$PWD/tests/e2e/node_modules/playwright" blocks-app ${{ matrix.browser }}
+
   nwui-latest:
-    # The sample against the newest NwUi and NetWasm.Sdk on nuget.org (the rest of CI uses the versions this package
-    # is built against). The stylesheet's short served path changes an item of NwUi's private target, so this also
-    # checks the fallback: with that step off, the stylesheet must still be served and linked, at its longer path.
+    # The sample and the <style> blocks app against the newest NwUi and NetWasm.Sdk on nuget.org (the rest of CI uses
+    # the versions this package is built against).
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -214,6 +232,62 @@ jobs:
           echo "NWUI=$NWUI" >> "$GITHUB_ENV"
           echo "NwUi $NWUI, NetWasm.Sdk $SDK" >> "$GITHUB_STEP_SUMMARY"
           jq --arg v "$SDK" '."msbuild-sdks"."NetWasm.Sdk" = $v' global.json > global.tmp && mv global.tmp global.json
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Publish the apps
+        run: |
+          dotnet publish samples/StylesSample -c Release -p:NwUiVersion=$NWUI -o "$RUNNER_TEMP/sample"
+          dotnet publish tests/StyleBlocksApp -c Release -p:NwUiVersion=$NWUI -o "$RUNNER_TEMP/blocks"
+          grep -q 'href="_content/StylesSample/StylesSample.styles.css"' "$RUNNER_TEMP/sample/index.html"
+          grep -q 'href="_content/StyleBlocksApp/StyleBlocksApp.styles.css"' "$RUNNER_TEMP/blocks/index.html"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Install Playwright
+        working-directory: tests/e2e
+        run: npm install
+
+      - id: browser-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-chromium-${{ hashFiles('tests/e2e/package.json') }}
+
+      - name: Download chromium
+        if: steps.browser-cache.outputs.cache-hit != 'true'
+        working-directory: tests/e2e
+        run: npx playwright install chromium
+
+      - name: System libraries for chromium
+        working-directory: tests/e2e
+        run: npx playwright install-deps chromium
+
+      - name: Browser tests
+        run: |
+          node tests/e2e/styles-e2e.mjs "$PWD/tests/e2e/node_modules/playwright" "$RUNNER_TEMP/sample" chromium
+          node tests/e2e/blocks-e2e.mjs "$PWD/tests/e2e/node_modules/playwright" "$RUNNER_TEMP/blocks" chromium
+
+  nwui-oldest:
+    # The sample against the oldest supported NwUi, which has no hooks for packages: the stylesheet's short served path
+    # then comes from changing an item of NwUi's private target. With that step off, the stylesheet must still be
+    # served and linked, at its longer path.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: NwUi 0.20.0 and its NetWasm.Sdk
+        run: |
+          echo "NWUI=0.20.0" >> "$GITHUB_ENV"
+          jq '."msbuild-sdks"."NetWasm.Sdk" = "0.16.0"' global.json > global.tmp && mv global.tmp global.json
 
       - uses: actions/setup-dotnet@v6
         with:

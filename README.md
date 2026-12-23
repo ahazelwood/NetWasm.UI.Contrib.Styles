@@ -45,13 +45,13 @@ own pages:
 |---|---|
 | How it works: side stylesheets, the constants, what is renamed, nesting, CSP | [How it works](#how-it-works) |
 | The dev server and hot reload | [With NwUi's dev server](#with-nwuis-dev-server) |
-| `<style scoped>`, `<style module>` and `<style>` inside a `.nwui` file (needs NwUi's template hooks) | [`<style>` blocks in a `.nwui` file](#style-blocks-in-a-nwui-file) |
+| `<style scoped>`, `<style module>` and `<style>` inside a `.nwui` file (needs NwUi 0.22.0 or later) | [`<style>` blocks in a `.nwui` file](#style-blocks-in-a-nwui-file) |
 | What the built-in SCSS supports | [Built-in SCSS subset](#built-in-scss-subset) |
 | Full Sass (Dart Sass): `NwUi.Contrib.Styles.Sass` | [docs/sass.md](https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles/blob/main/docs/sass.md) |
 | Lowering for older browsers (Lightning CSS): `NwUi.Contrib.Styles.Targets` | [docs/browser-targets.md](https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles/blob/main/docs/browser-targets.md) |
 | MSBuild properties | [Settings](#settings) |
 | Errors and warnings, NWCS001 to NWCS012 | [Diagnostics](#diagnostics) |
-| What needs a change in NetWasm.UI | [What waits for NetWasm.UI](#what-waits-for-netwasmui) |
+| What works with which NwUi version | [NwUi versions](#nwui-versions) |
 | AI coding agents: a skill, `llms.txt`, lines for `AGENTS.md` | [docs/ai-assistants.md](https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles/blob/main/docs/ai-assistants.md) |
 | Contributing: the checks every change needs | [AGENTS.md](https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles/blob/main/AGENTS.md) |
 
@@ -63,11 +63,13 @@ It is a build-time package: it adds no runtime code. A component library referen
 consumers don't need it, they get the library's compiled stylesheet.
 
 Each `class="@CardCss.Title"` is a dynamic attribute in the template, which has a small Wasm cost. On the sample, the
-first one added about 200 bytes (Brotli) and each further one about 40 bytes, against literal class names. The scope
-attribute described under [What waits for NetWasm.UI](#what-waits-for-netwasmui) would remove that cost.
+first one added about 200 bytes (Brotli) and each further one about 40 bytes, against literal class names.
+[`<style scoped>`](#style-blocks-in-a-nwui-file) (NwUi 0.22.0 or later) keeps literal class names, so it doesn't have
+that cost.
 
-Built and tested against `NwUi` 0.20.0, the oldest supported version. CI also builds the sample against the newest
-`NwUi` and `NetWasm.Sdk` on nuget.org every week.
+Built and tested against `NwUi` 0.22.0 and `NetWasm.Sdk` 0.17.0. The oldest supported version is `NwUi` 0.20.0,
+without `<style>` blocks (see [NwUi versions](#nwui-versions)); CI tests it too, and the newest `NwUi` and
+`NetWasm.Sdk` on nuget.org every week.
 
 **Using an AI coding agent?** Give it [llms-full.txt](https://ahazelwood.github.io/NetWasm.UI.Contrib.Styles/llms-full.txt) (all the docs in one file) or the
 [agent skill](https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles/tree/main/skills/nwui-contrib-styles), and see
@@ -105,9 +107,9 @@ and reloaded as usual. An NwUi without that ignores the items.
 
 ## `<style>` blocks in a `.nwui` file
 
-With an NwUi whose template compiler has hooks for packages (proposed in
-[#120](https://github.com/matengo/NetWasm.UI/issues/120), not released yet), a component's styles can also sit in
-the `.nwui` file, beside its root element, as in a Vue single-file component:
+With NwUi 0.22.0 or later, whose template compiler has
+[hooks for packages](https://github.com/matengo/NetWasm.UI/blob/main/docs/templates.md#hooks-for-packages), a
+component's styles can also sit in the `.nwui` file, beside its root element, as in a Vue single-file component:
 
 ```html
 <article class="card">
@@ -211,20 +213,20 @@ This package stays managed-only; without the companion, nothing changes. The des
 post-bundle step it hooks into, errors NWCS101 to NWCS106, incremental builds) is in
 [docs/browser-targets.md](docs/browser-targets.md).
 
-## What waits for NetWasm.UI
+## NwUi versions
 
-These need NetWasm.UI itself, proposed there as a small, generic hook
-([#120](https://github.com/matengo/NetWasm.UI/issues/120)). The package already uses the hook when the project's
-NwUi has it:
+NwUi 0.22.0 has hooks for packages that extend `.nwui` templates
+([#120](https://github.com/matengo/NetWasm.UI/issues/120)). The package uses them when the project's NwUi has them
+(`NetWasmUIHooksVersion`); there is nothing to set:
 
-- **`<style>` blocks inside a `.nwui` file** and **scoping without touching the markup** (`<style scoped>`, above).
-  Until an NwUi release has the hook, a `<style>` beside the root element is a template error, and side
-  stylesheets scope by class names.
-- **A served path for a generated asset.** NwUi serves an asset at its path below the project, and the stylesheet is
-  in `obj/`. To serve it at `_content/<PackageId>/<AssemblyName>.styles.css`, the package changes an item of a private
-  NwUi target. If a later NwUi changes that target, the stylesheet is still served and linked, at a longer path under
-  `obj/` (CI checks both). The package already sets `AssetPath` on its `NwUiAsset`, which an NwUi with the hook
-  honours.
+| | NwUi 0.22.0 or later | NwUi 0.20 and 0.21 |
+|---|---|---|
+| Side stylesheets (`Card.nwui.css`, `Card.nwui.scss`) | yes | yes |
+| `<style>` blocks in a `.nwui` file | yes | no: NwUi's template error NWUI002 |
+| The stylesheet's path, `_content/<PackageId>/<AssemblyName>.styles.css` | `AssetPath` on the `NwUiAsset` | the package changes an item of a private NwUi target |
+
+Version 0.1.0 of this package doesn't link the stylesheet of a project with `<style>` blocks and no side stylesheet
+on NwUi 0.22.0: use a later version of the package there.
 
 ## Repository layout
 
@@ -243,6 +245,8 @@ NwUi has it:
 - `src/NetWasm.UI.Contrib.Styles.Sass`, `tests/NetWasm.UI.Contrib.Styles.Sass.Tests`, `samples/SassSample` and
   `tests/e2e/sass-e2e.mjs`: the Sass package, its tests (some download and run Dart Sass), and examples whose styles
   need full Sass.
+- `tests/StyleBlocksApp` and `tests/e2e/blocks-e2e.mjs`: an app whose styles are all in `<style>` blocks, and its
+  browser test.
 - `tools/coverage.mjs`: the coverage check. `tools/pages.mjs` puts the three published apps together as one site for
   GitHub Pages (the main app at the root, `sass/`, `targets/`).
 - `skills/nwui-contrib-styles` and `llms.txt`: the docs for AI coding agents (the examples site also publishes

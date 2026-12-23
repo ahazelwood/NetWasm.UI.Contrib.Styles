@@ -4,7 +4,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <!-- The NwUi and NwUi.Browser versions this package is built and tested against. -->
-    <NwUiVersion>0.20.0</NwUiVersion>
+    <NwUiVersion>0.22.0</NwUiVersion>
   </PropertyGroup>
   <PropertyGroup>
     <VersionPrefix>0.1.0</VersionPrefix>

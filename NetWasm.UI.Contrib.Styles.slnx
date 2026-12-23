@@ -10,6 +10,7 @@
     <Project Path="src/NetWasm.UI.Contrib.Styles.Targets/NetWasm.UI.Contrib.Styles.Targets.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/StyleBlocksApp/StyleBlocksApp.csproj" />
     <Project Path="tests/NetWasm.UI.Contrib.Styles.Tests/NetWasm.UI.Contrib.Styles.Tests.csproj" />
     <Project Path="tests/NetWasm.UI.Contrib.Styles.Targets.Tests/NetWasm.UI.Contrib.Styles.Targets.Tests.csproj" />
     <Project Path="tests/NetWasm.UI.Contrib.Styles.Sass.Tests/NetWasm.UI.Contrib.Styles.Sass.Tests.csproj" />
