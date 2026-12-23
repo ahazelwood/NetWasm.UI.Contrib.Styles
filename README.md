@@ -3,9 +3,10 @@
 Scoped component styles for [NetWasm.UI](https://github.com/matengo/NetWasm.UI). A community package, not part of
 NetWasm.UI: it works with the released `NwUi` packages and needs no change to them.
 
-> **Status: prototype, not published yet.** It comes from the design discussed in
-> [matengo/NetWasm.UI#120](https://github.com/matengo/NetWasm.UI/issues/120). Names and behaviour may change
-> before 0.1.
+> **Status: early releases, [on nuget.org](https://www.nuget.org/packages/NwUi.Contrib.Styles).** It comes from the
+> design discussed in [matengo/NetWasm.UI#120](https://github.com/matengo/NetWasm.UI/issues/120). Names and behaviour
+> may change before 1.0; [CHANGELOG.md](https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles/blob/main/CHANGELOG.md)
+> lists what changed.
 
 Put a stylesheet next to a component. Its classes are renamed so they only match that component, and the new
 names are generated as C# constants for the component to use:

@@ -18,6 +18,7 @@ and versions follow [SemVer](https://semver.org/); before 1.0, a minor version m
 - On NwUi 0.22.0 or later, the stylesheet's served path comes from NwUi's own `AssetPath`. The package changes an item
   of NwUi's private target only on NwUi 0.20 and 0.21, which don't have `AssetPath`. The path is the same as before.
 - The packages' copyright says that they are MIT-licensed.
+- The README, which nuget.org shows for `NwUi.Contrib.Styles`, no longer says that the package isn't published.
 
 ## [0.1.0] - 2026-12-11
 
