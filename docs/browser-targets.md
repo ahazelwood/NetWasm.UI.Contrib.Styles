@@ -140,7 +140,7 @@ error's Rust debug form, for example
 `Error { kind: UnexpectedToken(Ident("foo")), loc: Some(ErrorLocation { filename: "…", line: 3, column: 17 }) }`
 (lines counted from 0), or `BrowserNotFound("nonsense")` / `UnknownBrowserVersion("chrome", "9999")` / `Nom(" or")` for
 a bad query. The task reads that and reports a diagnostic in the main package's style, with codes from NWCS101 up so
-they never clash with the main package's (NWCS001 to NWCS011). Should a later Lightning CSS print errors differently,
+they never clash with the main package's (NWCS001 to NWCS012). Should a later Lightning CSS print errors differently,
 they still fail the build, as NWCS105 with the text as printed.
 
 | Code | | Reported on |
