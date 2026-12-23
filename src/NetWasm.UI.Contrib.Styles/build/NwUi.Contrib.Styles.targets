@@ -38,15 +38,16 @@
              Condition="!Exists('$(_NetWasmUIContribStylesTask)')" />
 
   <!-- <style> blocks in .nwui files, with an NwUi whose template compiler has hooks for packages
-       (NetWasmUIHooksVersion): this package owns the top-level <style> blocks, which NwUi then leaves out of the
-       component. <style scoped> matches the component's own elements through a scope attribute on each of them,
-       <style module> renames classes like a side stylesheet, and a plain <style> is page-wide. Without the hooks, a
-       <style> beside the root element stays NwUi's own error (NWUI002), and side stylesheets work as before. -->
+       (NetWasmUIHooksVersion, set since NwUi 0.22.0): this package owns the top-level <style> blocks, which NwUi then
+       leaves out of the component. <style scoped> matches the component's own elements through a scope attribute on
+       each of them, <style module> renames classes like a side stylesheet, and a plain <style> is page-wide. Without
+       the hooks, a <style> beside the root element stays NwUi's own error (NWUI002), and side stylesheets work as
+       before. -->
   <PropertyGroup Condition="'$(NetWasmUIHooksVersion)' != '' and '$(NetWasmUIContribStyles)' != 'false'">
     <_NetWasmUIContribStylesBlocks>true</_NetWasmUIContribStylesBlocks>
     <NetWasmUITemplateBlocks>$(NetWasmUITemplateBlocks);style</NetWasmUITemplateBlocks>
     <NwUiPrepareTemplatesDependsOn>$(NwUiPrepareTemplatesDependsOn);_NetWasmUIContribStylesScopes</NwUiPrepareTemplatesDependsOn>
-    <NwUiComputeOwnAssetsDependsOn>$(NwUiComputeOwnAssetsDependsOn);_NetWasmUIContribStylesBlockAsset</NwUiComputeOwnAssetsDependsOn>
+    <NwUiPrepareAssetsDependsOn>$(NwUiPrepareAssetsDependsOn);_NetWasmUIContribStylesBlockAsset</NwUiPrepareAssetsDependsOn>
   </PropertyGroup>
 
   <!-- The scope attribute (nw- and 8 characters) on every element of a template with a <style scoped> block. On every
@@ -71,8 +72,8 @@
     <NetWasmUIContribStylesSideFile Include="**\*.nwui.css;**\*.nwui.scss" Exclude="bin\**;obj\**;$(BaseIntermediateOutputPath)**;$(BaseOutputPath)**" />
   </ItemGroup>
   <!-- Declared up front: NwUi reads @(NwUiAsset) before this package's targets run. AssetPath is the short served
-       path, for an NwUi that honours the metadata; NwUi 0.20 and 0.21 compute their own, which the target at the end
-       of this file corrects. -->
+       path, _content/<PackageId>/<AssemblyName>.styles.css, which NwUi honours since 0.22.0; NwUi 0.20 and 0.21
+       compute their own, which the target at the end of this file corrects. -->
   <ItemGroup Condition="'@(NetWasmUIContribStylesSideFile)' != ''">
     <NwUiAsset Include="$(_NetWasmUIContribStylesCss)" AssetPath="$(AssemblyName).styles.css" />
     <!-- For an NwUi whose dev servers know generated assets: an edit to a side file reruns only the bundle target and
@@ -146,12 +147,13 @@
     </ItemGroup>
   </Target>
 
-  <!-- NwUi serves an asset at its path below the project; the stylesheet is in obj/, so it gets a short path:
-       _content/<PackageId>/<AssemblyName>.styles.css. This changes an item of NwUi's private target. If a later NwUi
-       renames them, this target doesn't run and the stylesheet is still served and linked, at its longer path
-       (_content/<PackageId>/obj/nwui-styles/...); CI checks that case with _NetWasmUIContribStylesShortPath=false. -->
+  <!-- Only for NwUi 0.20 and 0.21 (no NetWasmUIHooksVersion), which serve every asset at its path below the project and
+       ignore AssetPath. The stylesheet is in obj/, so this gives it the same short path as a later NwUi, by changing an
+       item of their private target. _NetWasmUIContribStylesShortPath=false leaves the step out: the stylesheet is then
+       still served and linked, at its longer path (_content/<PackageId>/obj/nwui-styles/...). CI checks both against
+       NwUi 0.20.0. -->
   <Target Name="_NetWasmUIContribStylesAssetPath" AfterTargets="_NwUiComputeOwnAssets"
-          Condition="('@(NetWasmUIContribStylesSideFile)' != '' or '$(_NetWasmUIContribStylesHasRules)' == 'true') and '$(_NetWasmUIContribStylesShortPath)' != 'false'">
+          Condition="'$(NetWasmUIHooksVersion)' == '' and '@(NetWasmUIContribStylesSideFile)' != '' and '$(_NetWasmUIContribStylesShortPath)' != 'false'">
     <!-- NwUi's items are full paths. Ours is compared as one too: on Linux and macOS, BaseIntermediateOutputPath is
          obj\, so the stylesheet's path has obj// in it, which a full path doesn't. -->
     <PropertyGroup>

@@ -17,7 +17,8 @@ https://ahazelwood.github.io/NetWasm.UI.Contrib.Styles/. For NetWasm.UI itself, 
 ## Setup
 
 ```xml
-<!-- The app's or component library's project file. Needs NwUi and NwUi.Browser 0.20.0 or later. -->
+<!-- The app's or component library's project file. Needs NwUi and NwUi.Browser 0.20.0 or later
+     (0.22.0 for <style> blocks). -->
 <PackageReference Include="NwUi.Contrib.Styles" Version="0.1.0" PrivateAssets="all" />
 ```
 
@@ -53,7 +54,7 @@ dev server serves it.
 | `<AssemblyName>.styles.css` | One stylesheet per project, an `NwUiAsset`, served at `_content/<PackageId>/<AssemblyName>.styles.css` (an app's `PackageId` is its assembly name). |
 | `NetWasmUIContribStyles` | `false` turns the package off. |
 | `NetWasmUIContribStylesScssLoadPaths` | Folders for SCSS `@use`/`@import`, separated by `;`. |
-| `<style scoped>` / `<style module>` / `<style>` | Blocks beside the template's root element, **only with an NwUi whose templates have hooks for packages** (`$(NetWasmUIHooksVersion)` is set; not in NwUi 0.20 or 0.21). `scoped`: plain class names in the markup, rules get the component's `[nw-…]` attribute, `:deep()` reaches children. `module`: like a side file, with `CardCss` constants. Plain: page-wide. `lang="scss"`: the built-in subset. |
+| `<style scoped>` / `<style module>` / `<style>` | Blocks beside the template's root element, **only with NwUi 0.22.0 or later** (`$(NetWasmUIHooksVersion)` is set; not in NwUi 0.20 or 0.21). `scoped`: plain class names in the markup, rules get the component's `[nw-…]` attribute, `:deep()` reaches children. `module`: like a side file, with `CardCss` constants. Plain: page-wide. `lang="scss"`: the built-in subset. |
 | NWCS001 to NWCS012 | Build errors at the side file's (or the `.nwui` file's) line and column (README, Diagnostics). |
 
 Sister packages, each a `PackageReference` instead of (it brings) the main one:
@@ -77,9 +78,9 @@ Sister packages, each a `PackageReference` instead of (it brings) the main one:
    `.label` inside a `<Badge>` it renders. Style the child in its own side file, or give it a parameter
    (`Kind="warning"`) that picks one of its own classes. `:deep()` only works in a `<style scoped>` block
    (NWCS010 elsewhere).
-5. **Don't link the stylesheet yourself. Write `<style>` blocks in a `.nwui` file only when the project's NwUi has
-   template hooks.** NwUi.Browser adds the `<link>` when the app is published. Check the NwUi version first: with
-   NwUi 0.20 or 0.21 a `<style>` beside the root element is template error NWUI002, so use a side file. With hooks,
+5. **Don't link the stylesheet yourself. Write `<style>` blocks in a `.nwui` file only with NwUi 0.22.0
+   or later.** NwUi.Browser adds the `<link>` when the app is published. Check the NwUi version first: with
+   NwUi 0.20 or 0.21 a `<style>` beside the root element is template error NWUI002, so use a side file. From 0.22.0,
    a plain `<style>` is page-wide (as in Vue): write `<style scoped>` for the component's own styles, and keep
    plain class names in its markup (no `CardCss` constants, they come from `<style module>` or side files).
 6. **No `@import`, `@charset` or `@namespace` in a side file** (NWCS002). A global stylesheet goes in `index.html`
