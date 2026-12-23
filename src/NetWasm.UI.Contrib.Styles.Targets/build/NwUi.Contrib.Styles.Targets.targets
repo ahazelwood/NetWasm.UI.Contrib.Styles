@@ -48,9 +48,10 @@
   </Target>
 
   <!-- The post-bundle step (added to NetWasmUIContribStylesPostBundleTargets in this package's .props). Runs only
-       when the bundle, the settings, or this package changed. -->
+       when the bundle, the settings, or this package changed. Without side stylesheets the bundle comes from <style>
+       blocks; it is empty in a project that has none, and then there is nothing to lower and no binary to download. -->
   <Target Name="NetWasmUIContribStylesLightningCss" DependsOnTargets="_NetWasmUIContribStylesLightningCssSettings"
-          Condition="'@(NetWasmUIContribStylesSideFile)' != '' and '$(DesignTimeBuild)' != 'true'"
+          Condition="'$(DesignTimeBuild)' != 'true' and ('@(NetWasmUIContribStylesSideFile)' != '' or (Exists('$(NetWasmUIContribStylesBundleFile)') and '$([System.IO.File]::ReadAllText($(NetWasmUIContribStylesBundleFile)).Trim())' != ''))"
           Inputs="$(NetWasmUIContribStylesBundleFile);$(_NetWasmUIContribStylesLightningCssStamp);$(MSBuildThisFileFullPath);$(_NetWasmUIContribStylesTargetsTask)"
           Outputs="$(NetWasmUIContribStylesFile)">
     <Copy SourceFiles="$(NetWasmUIContribStylesBundleFile)" DestinationFiles="$(NetWasmUIContribStylesFile)"
