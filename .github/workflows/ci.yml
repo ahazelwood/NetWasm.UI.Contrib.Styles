@@ -389,6 +389,26 @@ jobs:
       - name: Publish the sample
         run: dotnet publish samples/StylesTargetsSample -c Release
 
+      # An app whose styles are all in <style> blocks: lowered and linked too. Once the last block is gone, the old
+      # stylesheet isn't linked; and in a project without styles, Lightning CSS doesn't run.
+      - name: Only <style> blocks, then none
+        run: |
+          app=tests/StyleBlocksApp
+          publish() { dotnet publish $app -c Release -p:BrowserTargets=true -o "$RUNNER_TEMP/$1"; }
+          publish blocks
+          sheet=_content/StyleBlocksApp/StyleBlocksApp.styles.css
+          grep -q "href=\"$sheet\"" "$RUNNER_TEMP/blocks/index.html" || { echo "::error::The stylesheet isn't linked"; exit 1; }
+          # Minified by Lightning CSS, so no longer as the bundler wrote it.
+          grep -q 'padding:16px' "$RUNNER_TEMP/blocks/$sheet" || { echo "::error::The stylesheet isn't minified"; exit 1; }
+          sed -i '/^<style/,/^<\/style>/d; s/@PillCss.Pill/pill/' $app/Card.nwui $app/Widgets/Pill.nwui
+          publish edited
+          ! grep -q styles.css "$RUNNER_TEMP/edited/index.html" || { echo "::error::A stylesheet without rules is linked"; exit 1; }
+          rm -rf $app/bin $app/obj
+          publish none
+          ! grep -q styles.css "$RUNNER_TEMP/none/index.html" || { echo "::error::A stylesheet is linked in a project without styles"; exit 1; }
+          test -z "$(find $app/obj -name lightningcss.settings)" || { echo "::error::Lightning CSS ran in a project without styles"; exit 1; }
+          git checkout -- $app
+
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -414,6 +434,9 @@ jobs:
 
       - name: Browser test (Chromium, Firefox, WebKit)
         run: node tests/e2e/targets-e2e.mjs "$PWD/tests/e2e/node_modules/playwright" samples/StylesTargetsSample/bin/Release/net10.0-netwasm/publish
+
+      - name: <style> blocks (Chromium, Firefox, WebKit)
+        run: node tests/e2e/blocks-e2e.mjs "$PWD/tests/e2e/node_modules/playwright" "$RUNNER_TEMP/blocks"
 
       - uses: actions/upload-artifact@v7
         with:

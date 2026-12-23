@@ -10,6 +10,8 @@ and versions follow [SemVer](https://semver.org/); before 1.0, a minor version m
 
 - On NwUi 0.22.0, the stylesheet of a project with `<style>` blocks and no side stylesheet is linked and served. 0.1.0
   bundled it, but added it to the project's assets through a hook name that the released NwUi doesn't have.
+- With `NwUi.Contrib.Styles.Targets`, such a project's stylesheet is lowered too. The Lightning CSS step ran only in
+  projects with side stylesheets, so the served file was never written.
 
 ### Changed
 
