@@ -18,7 +18,7 @@ internal static class Site
         SourceFolder = "samples/SassSample",
         UseCaption = "The app's project file",
         Use = """
-            <PackageReference Include="NwUi.Contrib.Styles.Sass" Version="0.1.0" PrivateAssets="all" />
+            <PackageReference Include="NwUi.Contrib.Styles.Sass" Version="0.1.1" PrivateAssets="all" />
 
             <!-- Optional: folders for @use "tokens" -->
             <NetWasmUIContribStylesScssLoadPaths>styles</NetWasmUIContribStylesScssLoadPaths>

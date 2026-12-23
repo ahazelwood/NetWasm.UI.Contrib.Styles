@@ -6,6 +6,8 @@ and versions follow [SemVer](https://semver.org/); before 1.0, a minor version m
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-22
+
 ### Fixed
 
 - On NwUi 0.22.0, the stylesheet of a project with `<style>` blocks and no side stylesheet is linked and served. 0.1.0
@@ -54,5 +56,6 @@ First release, as three NuGet packages. Built and tested against NwUi and NwUi.B
 Also: an [examples site](https://ahazelwood.github.io/NetWasm.UI.Contrib.Styles/), and docs for AI coding agents (a
 skill, `llms.txt` and [docs/ai-assistants.md](docs/ai-assistants.md)).
 
-[Unreleased]: https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles/releases/tag/v0.1.0

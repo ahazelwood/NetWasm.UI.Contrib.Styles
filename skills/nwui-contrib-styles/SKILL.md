@@ -19,7 +19,7 @@ https://ahazelwood.github.io/NetWasm.UI.Contrib.Styles/. For NetWasm.UI itself, 
 ```xml
 <!-- The app's or component library's project file. Needs NwUi and NwUi.Browser 0.20.0 or later
      (0.22.0 for <style> blocks). -->
-<PackageReference Include="NwUi.Contrib.Styles" Version="0.1.0" PrivateAssets="all" />
+<PackageReference Include="NwUi.Contrib.Styles" Version="0.1.1" PrivateAssets="all" />
 ```
 
 The package ID is `NwUi.Contrib.Styles`; its MSBuild task lives in the namespace `NetWasm.UI.Contrib`, shared by all

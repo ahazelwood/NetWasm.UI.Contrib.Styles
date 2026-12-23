@@ -8,7 +8,7 @@ bundled component stylesheet (`<AssemblyName>.styles.css`) is run through [Light
 - it is minified in Release.
 
 ```xml
-<PackageReference Include="NwUi.Contrib.Styles.Targets" Version="0.1.0" PrivateAssets="all" />
+<PackageReference Include="NwUi.Contrib.Styles.Targets" Version="0.1.1" PrivateAssets="all" />
 <PropertyGroup>
   <NetWasmUIContribStylesBrowsers>chrome >= 100, firefox >= 100, safari >= 15</NetWasmUIContribStylesBrowsers>
 </PropertyGroup>
