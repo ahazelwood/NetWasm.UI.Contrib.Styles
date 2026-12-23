@@ -53,6 +53,7 @@ own pages:
 | Errors and warnings, NWCS001 to NWCS012 | [Diagnostics](#diagnostics) |
 | What works with which NwUi version | [NwUi versions](#nwui-versions) |
 | AI coding agents: a skill, `llms.txt`, lines for `AGENTS.md` | [docs/ai-assistants.md](https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles/blob/main/docs/ai-assistants.md) |
+| What changed in each version | [CHANGELOG.md](https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles/blob/main/CHANGELOG.md) |
 | Contributing: the checks every change needs | [AGENTS.md](https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles/blob/main/AGENTS.md) |
 
 The package ID is `NwUi.Contrib.Styles`, like NetWasm.UI's own `NwUi` packages: the `NetWasm.` prefix on nuget.org
@@ -275,7 +276,8 @@ key is stored: it needs a Trusted Publishing policy on nuget.org (owner `ahazelw
 the workflow but whose scopes leave out a package ID lets the login step pass and fails the push with 403.
 
 1. `VersionPrefix` in `Directory.Build.props` is the version being released (`0.2.0` for `v0.2.0` or
-   `v0.2.0-preview.1`); the workflow refuses to publish otherwise.
+   `v0.2.0-preview.1`); the workflow refuses to publish otherwise. In [CHANGELOG.md](CHANGELOG.md), `[Unreleased]`
+   becomes that version, with its date.
 2. Tag the commit on `main` and push the tag: `git tag v0.1.0 && git push origin v0.1.0`.
 
 The release also deploys the [examples site](https://ahazelwood.github.io/NetWasm.UI.Contrib.Styles/) (with
