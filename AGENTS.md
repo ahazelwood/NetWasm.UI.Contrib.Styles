@@ -45,8 +45,8 @@ A pull request is ready only when all of these hold:
   that the output compiles.
 - **Build files.** A change that adds, renames or moves an output needs a sample that builds with it and its browser
   test, on Windows and Linux (CI runs both). Check incremental builds (`Inputs`/`Outputs`): a second build does
-  nothing, and an edit to each input rebuilds. Keep both served paths working (CI's `nwui-latest` job checks the
-  short path and the fallback). An app without side stylesheets must build exactly as before.
+  nothing, and an edit to each input rebuilds. Keep both served paths working (CI's `nwui-oldest` job checks the
+  short path and the fallback on NwUi without hooks). An app without side stylesheets must build exactly as before.
 - **The Sass and Targets packages.** Unit tests with a fake executable for the command lines, errors and
   downloads (checksums, archives, platforms). The tests in `Category=DartSass` and `LightningCssTests` run the real
   tools; CI runs them on Windows, Linux and macOS.

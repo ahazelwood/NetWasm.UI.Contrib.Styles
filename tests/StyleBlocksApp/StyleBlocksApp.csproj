@@ -1,0 +1,25 @@
+<Project Sdk="NetWasm.Sdk">
+  <!-- A project whose styles are all in <style> blocks, with no side stylesheet: its stylesheet is known only after the
+       bundle has run, so it reaches NwUi through a target (NwUiPrepareAssetsDependsOn) instead of an item declared up
+       front. The browser test is tests/e2e/blocks-e2e.mjs. Needs an NwUi with template hooks (0.22.0 or later). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-netwasm</TargetFramework>
+    <OutputType>JsModule</OutputType>
+    <NetWasmJavaScriptHosts>page</NetWasmJavaScriptHosts>
+    <RootNamespace>StyleBlocksApp</RootNamespace>
+    <AssemblyName>StyleBlocksApp</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NwUi" Version="$(NwUiVersion)" />
+    <PackageReference Include="NwUi.Browser" Version="$(NwUiVersion)" />
+    <!-- Builds the task; a PackageReference to NwUi.Contrib.Styles does this for an app. -->
+    <ProjectReference Include="..\..\src\NetWasm.UI.Contrib.Styles\NetWasm.UI.Contrib.Styles.csproj"
+                      ReferenceOutputAssembly="false" PrivateAssets="all"
+                      UndefineProperties="TargetFramework" SkipGetTargetFrameworkProperties="true" />
+    <Content Include="index.html;app.mjs" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- A ProjectReference doesn't import the package's build files, as a PackageReference would. -->
+  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NwUi.Contrib.Styles.props" />
+  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NwUi.Contrib.Styles.targets" />
+</Project>
