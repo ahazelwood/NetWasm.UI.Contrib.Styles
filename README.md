@@ -32,7 +32,7 @@ other's elements, a parent's rules don't reach into its children, and page style
 affected.
 
 ```xml
-<PackageReference Include="NwUi.Contrib.Styles" Version="0.1.0" PrivateAssets="all" />
+<PackageReference Include="NwUi.Contrib.Styles" Version="0.1.1" PrivateAssets="all" />
 ```
 
 **Examples: [the live examples site](https://ahazelwood.github.io/NetWasm.UI.Contrib.Styles/)**, one page per feature with its files
@@ -164,7 +164,7 @@ For everything Sass can do, reference the opt-in sister package instead. `.nwui.
 [Dart Sass](https://sass-lang.com/dart-sass), then scoped exactly as above:
 
 ```xml
-<PackageReference Include="NwUi.Contrib.Styles.Sass" Version="0.1.0" PrivateAssets="all" />
+<PackageReference Include="NwUi.Contrib.Styles.Sass" Version="0.1.1" PrivateAssets="all" />
 ```
 
 It brings this package with it. Dart Sass's standalone build for the machine (about 4.5 MB, no Node) is downloaded at
@@ -205,7 +205,7 @@ stylesheet through [Lightning CSS](https://lightningcss.dev), downloaded on firs
 pinned SHA-256:
 
 ```xml
-<PackageReference Include="NwUi.Contrib.Styles.Targets" Version="0.1.0" PrivateAssets="all" />
+<PackageReference Include="NwUi.Contrib.Styles.Targets" Version="0.1.1" PrivateAssets="all" />
 <PropertyGroup>
   <NetWasmUIContribStylesBrowsers>chrome >= 100, firefox >= 100, safari >= 15</NetWasmUIContribStylesBrowsers>
 </PropertyGroup>
@@ -228,7 +228,7 @@ NwUi 0.22.0 has hooks for packages that extend `.nwui` templates
 | The stylesheet's path, `_content/<PackageId>/<AssemblyName>.styles.css` | `AssetPath` on the `NwUiAsset` | the package changes an item of a private NwUi target |
 
 Version 0.1.0 of this package doesn't link the stylesheet of a project with `<style>` blocks and no side stylesheet
-on NwUi 0.22.0: use a later version of the package there.
+on NwUi 0.22.0: use 0.1.1 or later there.
 
 ## Repository layout
 

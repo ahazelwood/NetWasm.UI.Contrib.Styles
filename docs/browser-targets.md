@@ -172,7 +172,7 @@ date). A design-time build doesn't run it.
 ## Use
 
 ```xml
-<PackageReference Include="NwUi.Contrib.Styles.Targets" Version="0.1.0" PrivateAssets="all" />
+<PackageReference Include="NwUi.Contrib.Styles.Targets" Version="0.1.1" PrivateAssets="all" />
 ```
 
 It brings `NwUi.Contrib.Styles` with it (same version). Settings:

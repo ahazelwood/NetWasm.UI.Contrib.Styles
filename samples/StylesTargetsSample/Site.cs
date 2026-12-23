@@ -18,7 +18,7 @@ internal static class Site
         SourceFolder = "samples/StylesTargetsSample",
         UseCaption = "The app's project file",
         Use = """
-            <PackageReference Include="NwUi.Contrib.Styles.Targets" Version="0.1.0" PrivateAssets="all" />
+            <PackageReference Include="NwUi.Contrib.Styles.Targets" Version="0.1.1" PrivateAssets="all" />
 
             <!-- Optional: a browserslist query (the default is the browsers NwUi runs in) -->
             <NetWasmUIContribStylesBrowsers>chrome 100, firefox 100, safari 15</NetWasmUIContribStylesBrowsers>

@@ -9,7 +9,7 @@ generates the constants exactly as it does for any other side stylesheet.
 too, `llms.txt`, and lines for your project's `AGENTS.md`.
 
 ```xml
-<PackageReference Include="NwUi.Contrib.Styles.Sass" Version="0.1.0" PrivateAssets="all" />
+<PackageReference Include="NwUi.Contrib.Styles.Sass" Version="0.1.1" PrivateAssets="all" />
 ```
 
 It brings `NwUi.Contrib.Styles` with it. Without this package nothing changes: the main package has no native

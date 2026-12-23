@@ -4,7 +4,7 @@
 
 Key facts for code generation:
 
-- The NuGet package is `NwUi.Contrib.Styles` (`<PackageReference Include="NwUi.Contrib.Styles" Version="0.1.0" PrivateAssets="all" />`). Its task's namespace is `NetWasm.UI.Contrib`, but there is nothing to import: `CardCss` is generated in the component's own namespace. It needs NwUi and NwUi.Browser 0.20.0 or later (0.22.0 for `<style>` blocks). Nothing goes in `index.html` or `Program.cs`.
+- The NuGet package is `NwUi.Contrib.Styles` (`<PackageReference Include="NwUi.Contrib.Styles" Version="0.1.1" PrivateAssets="all" />`). Its task's namespace is `NetWasm.UI.Contrib`, but there is nothing to import: `CardCss` is generated in the component's own namespace. It needs NwUi and NwUi.Browser 0.20.0 or later (0.22.0 for `<style>` blocks). Nothing goes in `index.html` or `Program.cs`.
 - The side file is `Card.nwui.css` or `Card.nwui.scss`, next to `Card.nwui`. In the template write `class="@CardCss.Title"`, never `class="title"` (the class was renamed). `card-title` becomes `CardCss.CardTitle`.
 - Every rule must name one of the component's classes (`.card h2`, not `h2`: NWCS009). Use `:global(...)` for page-wide conditions, such as `:global([data-theme="light"]) .card`.
 - A parent's rules don't reach into a child component. No `<link>` to add: NwUi.Browser links `<AssemblyName>.styles.css` when the app is published.
