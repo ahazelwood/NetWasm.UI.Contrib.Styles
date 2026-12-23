@@ -94,7 +94,8 @@ package's `.targets`, so the main package's targets see it whatever the import o
 `BundleStyles` then writes `obj/nwui-styles/<config>/<tfm>/bundle/<AssemblyName>.styles.css`, and
 `NetWasmUIContribStylesBundle` runs the post-bundle targets after `BundleStyles` and before `CoreCompile` and NwUi's
 `GetNwUiAssets`. The served stylesheet keeps its path, so the `NwUiAsset` item (declared before any target runs) and
-the short served path are unchanged.
+the short served path are unchanged. In a project with `<style>` blocks and no side stylesheet, the step runs once
+the bundle has rules; without any styles it doesn't run, and nothing is downloaded.
 
 The hook is not specific to Lightning CSS: any package can add a step the same way. If this package is used with an
 older main package (no `NetWasmUIContribStylesBundleFile`), the build stops with NWCS106 rather than serving

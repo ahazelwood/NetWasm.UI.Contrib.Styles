@@ -136,11 +136,12 @@
   </Target>
 
   <!-- A project whose styles are all in <style> blocks: the stylesheet becomes an asset here, once it is known to have
-       rules (with side stylesheets it is declared at evaluation, above). -->
+       rules (with side stylesheets it is declared at evaluation, above). It reads the bundle, not the served file: a
+       post-bundle step leaves its last output in place once the last rule is gone. -->
   <Target Name="_NetWasmUIContribStylesBlockAsset" DependsOnTargets="NetWasmUIContribStylesBundle"
           Condition="'@(NetWasmUIContribStylesSideFile)' == '' and '$(_NetWasmUIContribStylesBlocks)' == 'true'">
     <PropertyGroup>
-      <_NetWasmUIContribStylesHasRules Condition="Exists('$(_NetWasmUIContribStylesCss)') and '$([System.IO.File]::ReadAllText($(_NetWasmUIContribStylesCss)).Trim())' != ''">true</_NetWasmUIContribStylesHasRules>
+      <_NetWasmUIContribStylesHasRules Condition="Exists('$(NetWasmUIContribStylesBundleFile)') and '$([System.IO.File]::ReadAllText($(NetWasmUIContribStylesBundleFile)).Trim())' != ''">true</_NetWasmUIContribStylesHasRules>
     </PropertyGroup>
     <ItemGroup Condition="'$(_NetWasmUIContribStylesHasRules)' == 'true'">
       <NwUiAsset Include="$(_NetWasmUIContribStylesCss)" AssetPath="$(AssemblyName).styles.css" />
