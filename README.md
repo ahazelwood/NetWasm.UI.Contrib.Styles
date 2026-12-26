@@ -287,6 +287,10 @@ The release also deploys the [examples site](https://ahazelwood.github.io/NetWas
 as the source (Settings > Pages), and the release needs the `github-pages` environment to allow deployments from `v*`
 tags as well as `main` (Settings > Environments > github-pages > Deployment branches and tags).
 
+## Security
+
+Please report vulnerabilities privately; see [SECURITY.md](https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles/blob/main/SECURITY.md).
+
 ## License
 
 MIT

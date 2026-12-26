@@ -30,3 +30,4 @@ Key facts for code generation:
 ## Optional
 
 - [Contributing rules](https://raw.githubusercontent.com/ahazelwood/NetWasm.UI.Contrib.Styles/main/AGENTS.md): what every change to this repository needs
+- [Security policy](https://raw.githubusercontent.com/ahazelwood/NetWasm.UI.Contrib.Styles/main/SECURITY.md)
