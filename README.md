@@ -276,6 +276,9 @@ key is stored: it needs a Trusted Publishing policy on nuget.org (owner `ahazelw
 `NwUi.Contrib.Styles*`), and the repository variable `NUGET_USER` (your nuget.org profile name). A policy that matches
 the workflow but whose scopes leave out a package ID lets the login step pass and fails the push with 403.
 
+The release job then waits for approval, in the workflow's run on GitHub (Review deployments): the `release` environment
+names who can give it (Settings > Environments > release). Nothing is published before that.
+
 1. `VersionPrefix` in `Directory.Build.props` is the version being released (`0.2.0` for `v0.2.0` or
    `v0.2.0-preview.1`); the workflow refuses to publish otherwise. In [CHANGELOG.md](CHANGELOG.md), `[Unreleased]`
    becomes that version, with its date.
