@@ -69,9 +69,9 @@ first one added about 200 bytes (Brotli) and each further one about 40 bytes, ag
 [`<style scoped>`](#style-blocks-in-a-nwui-file) (NwUi 0.22.0 or later) keeps literal class names, so it doesn't have
 that cost.
 
-Built and tested against `NwUi` 0.22.0 and `NetWasm.Sdk` 0.17.0. The oldest supported version is `NwUi` 0.20.0,
-without `<style>` blocks (see [NwUi versions](#nwui-versions)); CI tests it too, and the newest `NwUi` and
-`NetWasm.Sdk` on nuget.org every week.
+Built and tested against `NwUi` 0.22.0 and `NetWasm.Sdk` 0.17.0, and tested on `NwUi` 0.24.0 with `NetWasm.Sdk` 0.18.1.
+The oldest supported version is `NwUi` 0.20.0, without `<style>` blocks (see [NwUi versions](#nwui-versions)); CI tests
+all three, and the newest `NwUi` and `NetWasm.Sdk` on nuget.org every week.
 
 **Using an AI coding agent?** Give it [llms-full.txt](https://ahazelwood.github.io/NetWasm.UI.Contrib.Styles/llms-full.txt) (all the docs in one file) or the
 [agent skill](https://github.com/ahazelwood/NetWasm.UI.Contrib.Styles/tree/main/skills/nwui-contrib-styles), and see
