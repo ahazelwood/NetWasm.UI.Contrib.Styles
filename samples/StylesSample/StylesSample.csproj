@@ -12,17 +12,27 @@
   <ItemGroup>
     <PackageReference Include="NwUi" Version="$(NwUiVersion)" />
     <PackageReference Include="NwUi.Browser" Version="$(NwUiVersion)" />
-    <!-- Builds the task; a PackageReference to NwUi.Contrib.Styles does this for an app. -->
-    <ProjectReference Include="..\..\src\NetWasm.UI.Contrib.Styles\NetWasm.UI.Contrib.Styles.csproj"
-                      ReferenceOutputAssembly="false" PrivateAssets="all"
-                      UndefineProperties="TargetFramework" SkipGetTargetFrameworkProperties="true" />
     <Content Include="index.html;app.mjs" CopyToPublishDirectory="PreserveNewest" />
     <!-- The docs for AI coding agents, served at the site's root (CI adds llms-full.txt next to it). -->
     <Content Include="..\..\llms.txt" Link="llms.txt" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- The package from source (default), or packed: -p:StylesPackageVersion=<version>, with the folder of the .nupkg
+       files in RestoreAdditionalProjectSources. The nwui-newest job in ci.yml does this, to test what NuGet users get. -->
+  <ItemGroup Condition="'$(StylesPackageVersion)' != ''">
+    <PackageReference Include="NwUi.Contrib.Styles" Version="$(StylesPackageVersion)" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(StylesPackageVersion)' == ''">
+    <!-- Builds the task; a PackageReference to NwUi.Contrib.Styles does this for an app. -->
+    <ProjectReference Include="..\..\src\NetWasm.UI.Contrib.Styles\NetWasm.UI.Contrib.Styles.csproj"
+                      ReferenceOutputAssembly="false" PrivateAssets="all"
+                      UndefineProperties="TargetFramework" SkipGetTargetFrameworkProperties="true" />
+  </ItemGroup>
+
   <!-- A ProjectReference doesn't import the package's build files, as a PackageReference would. -->
-  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NwUi.Contrib.Styles.props" />
-  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NwUi.Contrib.Styles.targets" />
+  <ImportGroup Condition="'$(StylesPackageVersion)' == ''">
+    <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NwUi.Contrib.Styles.props" />
+    <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NwUi.Contrib.Styles.targets" />
+  </ImportGroup>
   <Import Project="..\Shared\Shared.props" />
 </Project>

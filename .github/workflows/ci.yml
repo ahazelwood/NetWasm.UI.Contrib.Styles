@@ -328,6 +328,100 @@ jobs:
           node tests/e2e/styles-e2e.mjs "$PWD/tests/e2e/node_modules/playwright" "$RUNNER_TEMP/short" chromium
           node tests/e2e/styles-e2e.mjs "$PWD/tests/e2e/node_modules/playwright" "$RUNNER_TEMP/long" chromium
 
+  nwui-newest:
+    # The three packages, packed, in the four apps on the newest NwUi they are tested with, and that release's
+    # NetWasm.Sdk. The versions are fixed so that a new NwUi release can't fail an unrelated change or block a release:
+    # raise them here, together. (nwui-latest above takes whatever is newest.) The unit tests use neither NwUi nor
+    # NetWasm.Sdk, so the other jobs cover them.
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+      NWUI: 0.24.0
+      NETWASM_SDK: 0.18.1
+    steps:
+      - uses: actions/checkout@v7
+
+      # Before setup-dotnet and the cache key, which read global.json.
+      - name: Use this NwUi release's NetWasm.Sdk
+        run: jq --arg v "$NETWASM_SDK" '."msbuild-sdks"."NetWasm.Sdk" = $v' global.json > global.tmp && mv global.tmp global.json
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      # The NuGet folder also holds the downloaded Dart Sass (nwui.contrib.styles.sass/dart-sass).
+      - uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-newest-${{ runner.os }}-${{ env.NWUI }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props', 'global.json') }}
+          restore-keys: nuget-newest-${{ runner.os }}-
+
+      # A version of this run's own: the plain one may already be on nuget.org or in the NuGet cache, and restore would
+      # then test that package instead of this one.
+      - name: Pack
+        run: |
+          SUFFIX="ci.$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT"
+          for p in Styles Styles.Sass Styles.Targets; do
+            dotnet pack src/NetWasm.UI.Contrib.$p -c Release -p:VersionSuffix=$SUFFIX -o "$RUNNER_TEMP/feed"
+          done
+          PREFIX=$(sed -n 's:.*<VersionPrefix>\(.*\)</VersionPrefix>.*:\1:p' Directory.Build.props)
+          echo "PACKAGES=$PREFIX-$SUFFIX" >> "$GITHUB_ENV"
+
+      - name: Publish the apps from the packages
+        run: |
+          publish() {
+            dotnet publish "$1" -c Release -p:NwUiVersion=$NWUI -p:StylesPackageVersion=$PACKAGES \
+              "-p:RestoreAdditionalProjectSources=$RUNNER_TEMP/feed" -o "$RUNNER_TEMP/$2" "${@:3}"
+          }
+          publish samples/StylesSample sample
+          publish samples/SassSample sass
+          publish samples/StylesTargetsSample targets
+          publish tests/StyleBlocksApp blocks
+          publish tests/StyleBlocksApp blocks-lowered -p:BrowserTargets=true
+          # Each stylesheet at its short path, through NwUi's AssetPath.
+          for app in sample/StylesSample sass/SassSample targets/StylesTargetsSample blocks/StyleBlocksApp blocks-lowered/StyleBlocksApp; do
+            name=${app#*/}
+            grep -q "href=\"_content/$name/$name.styles.css\"" "$RUNNER_TEMP/${app%/*}/index.html" \
+              || { echo "::error::The stylesheet of $app isn't linked at its short path"; exit 1; }
+          done
+          # Minified by Lightning CSS, so no longer as the bundler wrote it.
+          grep -q 'padding:16px' "$RUNNER_TEMP/blocks-lowered/_content/StyleBlocksApp/StyleBlocksApp.styles.css" \
+            || { echo "::error::The <style> blocks' stylesheet isn't minified"; exit 1; }
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Install Playwright
+        working-directory: tests/e2e
+        run: npm install
+
+      - id: browser-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-all-${{ hashFiles('tests/e2e/package.json') }}
+
+      - name: Download the browsers
+        if: steps.browser-cache.outputs.cache-hit != 'true'
+        working-directory: tests/e2e
+        run: npx playwright install chromium firefox webkit
+
+      - name: System libraries for the browsers
+        working-directory: tests/e2e
+        run: npx playwright install-deps chromium firefox webkit
+
+      - name: Browser tests (Chromium, Firefox, WebKit)
+        run: |
+          PW="$PWD/tests/e2e/node_modules/playwright"
+          node tests/e2e/styles-e2e.mjs "$PW" "$RUNNER_TEMP/sample"
+          node tests/e2e/sass-e2e.mjs "$PW" "$RUNNER_TEMP/sass"
+          node tests/e2e/targets-e2e.mjs "$PW" "$RUNNER_TEMP/targets"
+          node tests/e2e/blocks-e2e.mjs "$PW" "$RUNNER_TEMP/blocks"
+          node tests/e2e/blocks-e2e.mjs "$PW" "$RUNNER_TEMP/blocks-lowered"
+
   # ---- NwUi.Contrib.Styles.Targets (Lightning CSS) ----
 
   targets-tests:

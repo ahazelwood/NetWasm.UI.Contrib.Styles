@@ -3,7 +3,8 @@
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <!-- The NwUi and NwUi.Browser versions this package is built and tested against. -->
+    <!-- The NwUi and NwUi.Browser versions this package is built and tested against. CI also tests the oldest
+         supported release and a newer one (nwui-oldest and nwui-newest in ci.yml), with -p:NwUiVersion. -->
     <NwUiVersion>0.22.0</NwUiVersion>
   </PropertyGroup>
   <PropertyGroup>

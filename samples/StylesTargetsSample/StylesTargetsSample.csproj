@@ -17,6 +17,15 @@
   <ItemGroup>
     <PackageReference Include="NwUi" Version="$(NwUiVersion)" />
     <PackageReference Include="NwUi.Browser" Version="$(NwUiVersion)" />
+    <Content Include="index.html;app.mjs" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- The package from source (default), or packed: -p:StylesPackageVersion=<version>, with the folder of the .nupkg
+       files in RestoreAdditionalProjectSources. The nwui-newest job in ci.yml does this, to test what NuGet users get. -->
+  <ItemGroup Condition="'$(StylesPackageVersion)' != ''">
+    <PackageReference Include="NwUi.Contrib.Styles.Targets" Version="$(StylesPackageVersion)" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(StylesPackageVersion)' == ''">
     <!-- Build the two tasks; a PackageReference to NwUi.Contrib.Styles.Targets does this for an app. -->
     <ProjectReference Include="..\..\src\NetWasm.UI.Contrib.Styles\NetWasm.UI.Contrib.Styles.csproj"
                       ReferenceOutputAssembly="false" PrivateAssets="all"
@@ -24,14 +33,15 @@
     <ProjectReference Include="..\..\src\NetWasm.UI.Contrib.Styles.Targets\NetWasm.UI.Contrib.Styles.Targets.csproj"
                       ReferenceOutputAssembly="false" PrivateAssets="all"
                       UndefineProperties="TargetFramework" SkipGetTargetFrameworkProperties="true" />
-    <Content Include="index.html;app.mjs" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- A ProjectReference doesn't import the packages' build files, as a PackageReference would; NuGet imports every
        package's .props before every package's .targets, as here. -->
-  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NwUi.Contrib.Styles.props" />
-  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles.Targets\build\NwUi.Contrib.Styles.Targets.props" />
-  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NwUi.Contrib.Styles.targets" />
-  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles.Targets\build\NwUi.Contrib.Styles.Targets.targets" />
+  <ImportGroup Condition="'$(StylesPackageVersion)' == ''">
+    <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NwUi.Contrib.Styles.props" />
+    <Import Project="..\..\src\NetWasm.UI.Contrib.Styles.Targets\build\NwUi.Contrib.Styles.Targets.props" />
+    <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NwUi.Contrib.Styles.targets" />
+    <Import Project="..\..\src\NetWasm.UI.Contrib.Styles.Targets\build\NwUi.Contrib.Styles.Targets.targets" />
+  </ImportGroup>
   <Import Project="..\Shared\Shared.props" />
 </Project>
