@@ -6,6 +6,13 @@ and versions follow [SemVer](https://semver.org/); before 1.0, a minor version m
 
 ## [Unreleased]
 
+No changes to the packages' code or build files.
+
+- Tested on NwUi and NwUi.Browser 0.24.0 (with NetWasm.Sdk 0.18.1), as well as 0.22.0, which the packages are still built
+  against, and 0.20.0, the oldest supported version. A new CI job publishes the examples and an app with only `<style>`
+  blocks from the packed packages on 0.24.0, and runs their browser tests.
+- The examples build without the warning NWSDK118 (obsolete `NetWasmTypeNames` value) on NetWasm.Sdk 0.18.
+
 ## [0.1.1] - 2026-12-22
 
 ### Fixed

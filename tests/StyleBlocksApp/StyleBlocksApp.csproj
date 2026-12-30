@@ -13,6 +13,16 @@
   <ItemGroup>
     <PackageReference Include="NwUi" Version="$(NwUiVersion)" />
     <PackageReference Include="NwUi.Browser" Version="$(NwUiVersion)" />
+    <Content Include="index.html;app.mjs" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- The packages from source (default), or packed: -p:StylesPackageVersion=<version>, with the folder of the .nupkg
+       files in RestoreAdditionalProjectSources. The nwui-newest job in ci.yml does this, to test what NuGet users get. -->
+  <ItemGroup Condition="'$(StylesPackageVersion)' != ''">
+    <PackageReference Include="NwUi.Contrib.Styles" Version="$(StylesPackageVersion)" PrivateAssets="all" />
+    <PackageReference Include="NwUi.Contrib.Styles.Targets" Version="$(StylesPackageVersion)" PrivateAssets="all" Condition="'$(BrowserTargets)' == 'true'" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(StylesPackageVersion)' == ''">
     <!-- Builds the task; a PackageReference to NwUi.Contrib.Styles does this for an app. -->
     <ProjectReference Include="..\..\src\NetWasm.UI.Contrib.Styles\NetWasm.UI.Contrib.Styles.csproj"
                       ReferenceOutputAssembly="false" PrivateAssets="all"
@@ -20,12 +30,13 @@
     <ProjectReference Include="..\..\src\NetWasm.UI.Contrib.Styles.Targets\NetWasm.UI.Contrib.Styles.Targets.csproj"
                       ReferenceOutputAssembly="false" PrivateAssets="all" Condition="'$(BrowserTargets)' == 'true'"
                       UndefineProperties="TargetFramework" SkipGetTargetFrameworkProperties="true" />
-    <Content Include="index.html;app.mjs" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- A ProjectReference doesn't import the package's build files, as a PackageReference would. -->
-  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NwUi.Contrib.Styles.props" />
-  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles.Targets\build\NwUi.Contrib.Styles.Targets.props" Condition="'$(BrowserTargets)' == 'true'" />
-  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NwUi.Contrib.Styles.targets" />
-  <Import Project="..\..\src\NetWasm.UI.Contrib.Styles.Targets\build\NwUi.Contrib.Styles.Targets.targets" Condition="'$(BrowserTargets)' == 'true'" />
+  <ImportGroup Condition="'$(StylesPackageVersion)' == ''">
+    <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NwUi.Contrib.Styles.props" />
+    <Import Project="..\..\src\NetWasm.UI.Contrib.Styles.Targets\build\NwUi.Contrib.Styles.Targets.props" Condition="'$(BrowserTargets)' == 'true'" />
+    <Import Project="..\..\src\NetWasm.UI.Contrib.Styles\build\NwUi.Contrib.Styles.targets" />
+    <Import Project="..\..\src\NetWasm.UI.Contrib.Styles.Targets\build\NwUi.Contrib.Styles.Targets.targets" Condition="'$(BrowserTargets)' == 'true'" />
+  </ImportGroup>
 </Project>

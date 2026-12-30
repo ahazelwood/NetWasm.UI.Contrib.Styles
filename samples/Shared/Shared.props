@@ -1,6 +1,12 @@
 <Project>
   <!-- The examples' shell, shared by StylesSample, SassSample and StylesTargetsSample: imported at the end of each
        app's project file. The demos themselves are in each app's Demos folder. -->
+  <!-- No type names in the apps: they never show one. NetWasm.Sdk 0.18.0 renamed the setting's values: it reads false as
+       ExceptionTypeNamesOnly, with warning NWSDK118, and the versions before it know only true and false. -->
+  <PropertyGroup>
+    <NetWasmTypeNames>ExceptionTypeNamesOnly</NetWasmTypeNames>
+    <NetWasmTypeNames Condition="$([MSBuild]::VersionLessThan('$(NetWasmSdkPackageVersion)', '0.18.0'))">false</NetWasmTypeNames>
+  </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)**\*.cs" Exclude="$(MSBuildThisFileDirectory)bin\**;$(MSBuildThisFileDirectory)obj\**"
              Link="Shared\%(RecursiveDir)%(Filename)%(Extension)" />
